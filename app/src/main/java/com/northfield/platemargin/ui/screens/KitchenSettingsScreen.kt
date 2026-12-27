@@ -53,7 +53,9 @@ fun KitchenSettingsScreen(
     val activity = context as? Activity
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("list_studio_settings"),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

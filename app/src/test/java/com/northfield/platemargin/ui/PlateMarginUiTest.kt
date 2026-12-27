@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -88,17 +89,23 @@ class PlateMarginUiTest {
 
         composeRule.onNodeWithTag("tab_matrix").performClick()
         composeRule.onNodeWithTag("canvas_menu_matrix").assertIsDisplayed()
+        composeRule.onNodeWithTag("list_menu_matrix")
+            .performScrollToNode(hasTestTag("btn_drill_into_tree"))
         composeRule.onNodeWithTag("btn_drill_into_tree").assertIsDisplayed()
 
         composeRule.onNodeWithTag("tab_pantry").performClick()
         composeRule.onNodeWithTag("btn_open_csv_import").assertIsDisplayed()
 
         composeRule.onNodeWithTag("tab_studio").performClick()
+        composeRule.onNodeWithTag("list_studio_settings")
+            .performScrollToNode(hasTestTag("switch_pro_preview"))
         composeRule.onNodeWithTag("switch_pro_preview").performClick()
+        composeRule.onNodeWithTag("list_studio_settings")
+            .performScrollToNode(hasTestTag("btn_open_paywall"))
         composeRule.onNodeWithTag("btn_open_paywall").performClick()
-        composeRule.onNodeWithTag("plan_${ProCatalog.PRO_YEARLY_ID}").assertIsDisplayed()
-        composeRule.onNodeWithText("Pro Monthly").assertIsDisplayed()
-        composeRule.onNodeWithText("Lifetime Kitchen License").assertIsDisplayed()
+        composeRule.onNodeWithTag("plan_${ProCatalog.PRO_YEARLY_ID}").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Pro Monthly").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Lifetime Kitchen License").performScrollTo().assertIsDisplayed()
     }
 
     private class FakeEntitlementRepository : EntitlementRepository {

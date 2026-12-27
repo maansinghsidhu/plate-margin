@@ -165,8 +165,7 @@ class InvoiceParserRepository(private val context: Context) {
         val rawName = if (priceMatch != null) {
             line.substring(0, priceMatch.range.first)
                 .replace(PACK_SUFFIX_REGEX, " ")
-                .replace(",", " ")
-                .replace("-", " ")
+                .trimEnd(' ', '-', ',', ':', '|')
                 .trim()
         } else {
             ""
@@ -250,7 +249,7 @@ class InvoiceParserRepository(private val context: Context) {
 
     companion object {
         const val GEMINI_MODEL = "gemini-2.5-flash"
-        private val CURRENCY_PRICE_REGEX = Regex("""[\$£€]\s*(\d+(?:\.\d{1,2})?)""")
+        private val CURRENCY_PRICE_REGEX = Regex("""[$£€]\s*(\d+(?:\.\d{1,2})?)""")
         private val TRAILING_PRICE_REGEX = Regex("""(\d+(?:\.\d{1,2})?)\s*$""")
         private val PACK_SUFFIX_REGEX = Regex(
             """\b\d+(?:\.\d+)?\s*(?:kg|g|lb|oz|l|ml|case|ea)\b""",

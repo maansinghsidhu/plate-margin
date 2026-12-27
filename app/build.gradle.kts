@@ -155,6 +155,8 @@ spotless {
                 "ij_kotlin_allow_trailing_comma" to "true",
                 "ij_kotlin_allow_trailing_comma_on_call_site" to "true",
                 "ktlint_standard_function-signature" to "disabled",
+                "ktlint_standard_function-expression-body" to "disabled",
+                "ktlint_standard_class-signature" to "disabled",
                 "ktlint_standard_argument-list-wrapping" to "disabled",
                 "ktlint_standard_parameter-list-wrapping" to "disabled",
                 "ktlint_standard_multiline-expression-wrapping" to "disabled",

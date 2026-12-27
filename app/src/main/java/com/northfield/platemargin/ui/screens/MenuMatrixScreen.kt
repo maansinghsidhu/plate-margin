@@ -53,7 +53,9 @@ fun MenuMatrixScreen(
     val symbol = state.preferences.currencySymbol
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("list_menu_matrix"),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
