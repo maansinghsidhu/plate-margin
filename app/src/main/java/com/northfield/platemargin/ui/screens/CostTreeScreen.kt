@@ -162,7 +162,7 @@ private fun DishDrillDownView(
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                 }
                 Text(
-                    text = "Dish Cost Ticket",
+                    text = stringResource(R.string.title_dish_cost_ticket),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -218,7 +218,7 @@ private fun DishTicketListView(
             OutlinedTextField(
                 value = state.searchQuery,
                 onValueChange = { onAction(KitchenAction.SearchQuery(it)) },
-                label = { Text("Search dishes or categories") },
+                label = { Text(stringResource(R.string.field_search_dishes)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("input_search_dishes"),
             )
@@ -279,7 +279,7 @@ private fun BistroKpiHeaderCard(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Column {
-                    Text("Avg Food Cost", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.kpi_avg_food_cost), style = MaterialTheme.typography.bodySmall)
                     Text(
                         text = String.format(Locale.US, "%.1f%%", state.matrixAnalysis.averageFoodCostPercent),
                         style = TabularCostStyle,
@@ -287,7 +287,7 @@ private fun BistroKpiHeaderCard(
                     )
                 }
                 Column {
-                    Text("Weekly Gross Profit", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.kpi_weekly_gross_profit), style = MaterialTheme.typography.bodySmall)
                     val profitFormatted = CsvAndReportCodec.formatMoneyValue(
                         state.matrixAnalysis.totalWeeklyProfitCents,
                     )
@@ -297,7 +297,7 @@ private fun BistroKpiHeaderCard(
                     )
                 }
                 Column {
-                    Text("Dishes", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.kpi_dishes_count), style = MaterialTheme.typography.bodySmall)
                     Text(text = state.matrixAnalysis.summaries.size.toString(), style = TabularCostStyle)
                 }
             }
@@ -307,20 +307,25 @@ private fun BistroKpiHeaderCard(
             ) {
                 Button(onClick = onAddDish, modifier = Modifier.heightIn(min = 48.dp).testTag("btn_add_dish")) {
                     Icon(Icons.Default.Add, contentDescription = null)
-                    Text(" Add Dish")
+                    Text(" ${stringResource(R.string.action_add_dish)}")
                 }
                 OutlinedButton(
                     onClick = onExportCsv,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_csv"),
                 ) {
-                    Text("CSV")
+                    Text(stringResource(R.string.action_csv_short))
                 }
                 OutlinedButton(
                     onClick = onExportPdf,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_pdf"),
                 ) {
                     Icon(Icons.Default.PictureAsPdf, contentDescription = null)
-                    Text(if (state.entitlement.isPro) " PDF" else " PDF (Pro)")
+                    val pdfLabel = if (state.entitlement.isPro) {
+                        stringResource(R.string.action_pdf_short)
+                    } else {
+                        stringResource(R.string.action_pdf_pro_short)
+                    }
+                    Text(" $pdfLabel")
                 }
             }
         }
@@ -425,7 +430,7 @@ private fun NewDishDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { testTagsAsResourceId = true },
-        title = { Text("New Dish Cost Ticket") },
+        title = { Text(stringResource(R.string.shortcut_new_dish_long)) },
         text = {
             NewDishFields(
                 name = name,
@@ -483,20 +488,20 @@ private fun NewDishFields(
         OutlinedTextField(
             value = name,
             onValueChange = onNameChange,
-            label = { Text("Dish name") },
+            label = { Text(stringResource(R.string.field_dish_name)) },
             singleLine = true,
             modifier = Modifier.testTag("input_new_dish_name"),
         )
         OutlinedTextField(
             value = category,
             onValueChange = onCategoryChange,
-            label = { Text("Category") },
+            label = { Text(stringResource(R.string.field_category)) },
             singleLine = true,
         )
         OutlinedTextField(
             value = priceText,
             onValueChange = onPriceChange,
-            label = { Text("Menu price") },
+            label = { Text(stringResource(R.string.field_menu_price)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = Modifier.testTag("input_new_dish_price"),
@@ -504,7 +509,7 @@ private fun NewDishFields(
         OutlinedTextField(
             value = weeklySoldText,
             onValueChange = onWeeklySoldChange,
-            label = { Text("Weekly units sold") },
+            label = { Text(stringResource(R.string.field_weekly_units_sold)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
         )

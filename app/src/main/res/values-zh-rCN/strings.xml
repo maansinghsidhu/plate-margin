@@ -2,18 +2,18 @@
 <resources>
     <string name="app_name">PlateMargin</string>
     <string name="nav_cost_tree">成本树</string>
-    <string name="nav_matrix">菜单矩阵</string>
-    <string name="nav_pantry">原料库</string>
+    <string name="nav_matrix">矩阵</string>
+    <string name="nav_pantry">库存</string>
     <string name="nav_studio">工作室</string>
     <string name="shortcut_new_dish_short">新菜品</string>
-    <string name="shortcut_new_dish_long">新建菜品成本卡</string>
+    <string name="shortcut_new_dish_long">新菜品成本明细</string>
     <string name="shortcut_import_csv_short">导入CSV</string>
     <string name="shortcut_import_csv_long">导入供应商价格CSV</string>
     <string name="shortcut_matrix_short">菜单矩阵</string>
     <string name="shortcut_matrix_long">打开四象限矩阵</string>
     <string name="action_add_dish">添加菜品</string>
-    <string name="action_add_ingredient">添加原料</string>
-    <string name="action_add_subrecipe">添加子配方</string>
+    <string name="action_add_ingredient">添加食材</string>
+    <string name="action_add_subrecipe">添加半成品</string>
     <string name="action_import_invoice">发票识别</string>
     <string name="action_import_csv">导入供应商CSV</string>
     <string name="action_export_csv">导出CSV</string>
@@ -29,20 +29,101 @@
     <string name="action_back">返回</string>
     <string name="label_plate_cost">单盘成本</string>
     <string name="label_menu_price">菜单售价</string>
-    <string name="label_food_cost_pct" formatted="false">食材成本率 %</string>
-    <string name="label_target_margin_pct" formatted="false">目标成本率 %</string>
+    <string formatted="false" name="label_food_cost_pct">食材成本率 %</string>
+    <string formatted="false" name="label_target_margin_pct">目标成本率 %</string>
     <string name="label_suggested_price">建议售价</string>
     <string name="label_contribution_margin">边际贡献</string>
-    <string name="label_yield_pct" formatted="false">净料出成率 %</string>
-    <string name="label_q_factor" formatted="false">Q系数损耗 %</string>
-    <string name="label_labor_overhead">人工与间接费用</string>
-    <string name="quadrant_star">明星菜</string>
-    <string name="quadrant_plowhorse">畅销菜</string>
-    <string name="quadrant_puzzle">潜力菜</string>
-    <string name="quadrant_dog">瘦狗菜</string>
+    <string formatted="false" name="label_yield_pct">净料率 EP %</string>
+    <string formatted="false" name="label_q_factor">Q系数 %</string>
+    <string name="label_labor_overhead">人工与综合费用</string>
+    <string name="quadrant_star">明星</string>
+    <string name="quadrant_plowhorse">畅销</string>
+    <string name="quadrant_puzzle">问号</string>
+    <string name="quadrant_dog">滞销</string>
     <string name="paywall_title">PlateMargin Pro</string>
-    <string name="paywall_subtitle">解锁 Gemini 2.5 Flash 发票OCR、品牌宴会PDF报表与多门店云端同步。</string>
-    <string name="empty_dishes_title">暂无菜品成本记录</string>
-    <string name="empty_dishes_subtitle">添加您的第一道菜品，查看递归AP转EP成本树和目标毛利。</string>
+    <string name="paywall_subtitle">解锁Gemini 2.5 Flash发票OCR、品牌餐饮PDF及多厨房云同步。</string>
+    <string name="empty_dishes_title">暂无核算菜品</string>
+    <string name="empty_dishes_subtitle">添加您的第一个菜单菜品，以检查其AP-EP成本树和目标利润率。</string>
     <string name="privacy_policy_label">隐私政策</string>
+    <string name="action_share_prep_ticket">分享备料单</string>
+    <string name="action_delete_dish">删除菜品</string>
+    <string name="label_margin_per_plate">单盘毛利</string>
+    <string name="action_apply_price">应用价格</string>
+    <string name="title_recursive_cost_tree">递归 AP -&gt; EP 成本树</string>
+    <string name="cd_collapse_subrecipe">折叠半成品</string>
+    <string name="cd_expand_subrecipe">展开半成品</string>
+    <string name="matrix_chart_title">受欢迎度 vs 边际贡献</string>
+    <string name="matrix_tap_bubble">点击气泡</string>
+    <string name="action_continue_free">继续免费版</string>
+    <string name="paywall_pending_purchase">检测到待处理购买。Google Play确认付款后，Pro将自动解锁。</string>
+    <string name="paywall_feature_ocr">• Gemini 2.5 Flash供应商发票OCR及价格波动提醒</string>
+    <string name="paywall_feature_pdf">• 品牌主厨及餐饮报价PDF报告导出</string>
+    <string name="paywall_feature_sync">• 多厨房团队同步与云备份 (Firestore)</string>
+    <string name="paywall_qa_preview_title">QA / 离线Pro预览</string>
+    <string name="paywall_qa_preview_subtitle">离线测试Pro发票OCR和PDF导出</string>
+    <string name="paywall_active_plan">当前方案</string>
+    <string name="paywall_select_plan_fmt">选择 %1$s</string>
+    <string name="title_menu_quadrant_matrix">菜单象限矩阵</string>
+    <string name="label_popularity_share">受欢迎占比</string>
+    <string name="action_drill_into_tree">进入成本树</string>
+    <string name="title_add_vendor_ingredient">添加供应商食材</string>
+    <string name="title_edit_ingredient">编辑食材</string>
+    <string name="field_ingredient_name">食材名称</string>
+    <string name="field_vendor">供应商</string>
+    <string name="field_ap_pack_size">毛料包装规格</string>
+    <string name="field_pack_price">包装价格</string>
+    <string formatted="false" name="field_ep_yield_range">EP 净料/烹饪得率 % (1-100)</string>
+    <string name="title_new_subrecipe">新建备料半成品</string>
+    <string name="field_subrecipe_name">半成品名称</string>
+    <string name="field_batch_yield_liters">批量产量 (L)</string>
+    <string formatted="false" name="field_q_factor_waste">Q系数 香料/损耗 %</string>
+    <string name="title_csv_import">供应商价格CSV导入</string>
+    <string name="subtitle_csv_import">粘贴或分享供应商CSV，以更新所有配方中的食材成本。</string>
+    <string name="field_vendor_csv_data">供应商CSV数据</string>
+    <string name="action_apply_vendor_prices">应用供应商价格</string>
+    <string name="title_invoice_ocr">Gemini 2.5 Flash发票OCR</string>
+    <string name="subtitle_invoice_ocr">选择发票照片或解析明细行，自动检测价格波动。</string>
+    <string name="field_invoice_ocr_text">发票明细或OCR文本</string>
+    <string name="action_pick_invoice_photo">选择发票照片</string>
+    <string name="action_extract_line_items">提取明细行</string>
+    <string name="status_analyzing_invoice">正在分析分销商发票...</string>
+    <string name="action_apply_price_updates">应用价格更新</string>
+    <string name="title_dish_cost_ticket">菜品成本明细</string>
+    <string name="field_search_dishes">搜索菜品或分类</string>
+    <string name="kpi_avg_food_cost">平均食材成本</string>
+    <string name="kpi_weekly_gross_profit">每周毛利润</string>
+    <string name="kpi_dishes_count">菜品数量</string>
+    <string name="action_csv_short">CSV</string>
+    <string name="action_pdf_short">PDF</string>
+    <string name="action_pdf_pro_short">PDF (Pro)</string>
+    <string name="field_dish_name">菜品名称</string>
+    <string name="field_category">分类</string>
+    <string name="field_menu_price">菜单售价</string>
+    <string name="field_weekly_units_sold">每周售出份数</string>
+    <string name="title_studio_settings">厨房工作室与同步</string>
+    <string name="settings_defaults_theme">厨房默认设置与主题</string>
+    <string name="field_kitchen_name">厨房 / 面包房名称</string>
+    <string name="action_save_kitchen_name">保存厨房名称</string>
+    <string name="label_currency_symbol">货币符号</string>
+    <string name="settings_dynamic_color_title">Material You 动态色彩</string>
+    <string name="settings_dynamic_color_subtitle">融合系统壁纸色调，而非Bistro调色板</string>
+    <string name="settings_data_legal">数据与法律</string>
+    <string name="action_reset_sample_catalog">重置示例Bistro目录</string>
+    <string name="settings_pro_unlocked_preview">通过QA / 离线Pro预览已解锁。</string>
+    <string name="settings_free_tier_summary">免费版包含完整离线成本树及CSV导出。升级可享Gemini发票OCR、PDF及云同步。</string>
+    <string name="settings_pro_active">PlateMargin Pro 已激活</string>
+    <string name="settings_free_tier">PlateMargin 免费版</string>
+    <string name="action_manage_pro_plans">管理Pro方案</string>
+    <string name="settings_debug_preview_title">调试 / QA Pro 预览</string>
+    <string name="settings_debug_preview_subtitle">在无Google Play计费的情况下离线测试Pro功能</string>
+    <string name="settings_cloud_sync_title">可选云厨房同步</string>
+    <string name="settings_cloud_sync_offline_summary">离线优先本地存储已激活。可选登录以进行Pro Firestore同步。</string>
+    <string name="pantry_tab_ingredients">食材</string>
+    <string name="pantry_tab_subrecipes">半成品</string>
+    <string name="pantry_tab_price_log">价格日志</string>
+    <string name="title_vendor_pantry">供应商库存与备料</string>
+    <string name="action_ingredient_short">食材</string>
+    <string name="action_subrecipe_plus">+ 半成品</string>
+    <string name="action_invoice_ocr">发票OCR</string>
+    <string name="action_invoice_ocr_pro">发票OCR (Pro)</string>
 </resources>

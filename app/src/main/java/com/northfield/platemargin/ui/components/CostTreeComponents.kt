@@ -40,10 +40,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.platemargin.R
 import com.northfield.platemargin.domain.codec.CsvAndReportCodec
 import com.northfield.platemargin.domain.engine.CostingEngine
 import com.northfield.platemargin.domain.model.CostTreeNode
@@ -114,13 +116,13 @@ fun DishCostTreeDetailCard(
                 onClick = onShareTicket,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("btn_share_prep_ticket"),
             ) {
-                Text("Share Prep Ticket")
+                Text(stringResource(R.string.action_share_prep_ticket))
             }
             OutlinedButton(
                 onClick = onDeleteDish,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("btn_delete_dish"),
             ) {
-                Text("Delete Dish")
+                Text(stringResource(R.string.action_delete_dish))
             }
         }
     }
@@ -158,16 +160,19 @@ private fun DishSummarySliderCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 MetricBlock(
-                    "Plate Cost",
+                    stringResource(R.string.label_plate_cost),
                     "$currencySymbol${CsvAndReportCodec.formatMoneyValue(summary.totalPlateCostCents)}",
                 )
                 MetricBlock(
-                    "Menu Price",
+                    stringResource(R.string.label_menu_price),
                     "$currencySymbol${CsvAndReportCodec.formatMoneyValue(summary.dish.menuPriceCents)}",
                 )
-                MetricBlock("Food Cost %", String.format(Locale.US, "%.1f%%", summary.actualFoodCostPercent))
                 MetricBlock(
-                    "Margin / Plate",
+                    stringResource(R.string.label_food_cost_pct),
+                    String.format(Locale.US, "%.1f%%", summary.actualFoodCostPercent),
+                )
+                MetricBlock(
+                    stringResource(R.string.label_margin_per_plate),
                     "$currencySymbol${CsvAndReportCodec.formatMoneyValue(summary.contributionMarginCents)}",
                 )
             }
@@ -248,7 +253,7 @@ private fun SuggestedPriceRow(
             onClick = onApply,
             modifier = Modifier.heightIn(min = 48.dp).testTag("btn_apply_suggested_price"),
         ) {
-            Text("Apply Price")
+            Text(stringResource(R.string.action_apply_price))
         }
     }
 }
@@ -266,7 +271,7 @@ private fun RecursiveCostTreeCard(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Recursive AP -> EP Cost Tree", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.title_recursive_cost_tree), style = MaterialTheme.typography.titleMedium)
             summary.rootTree.children.forEach { child ->
                 CostTreeBranchRow(node = child, currencySymbol = currencySymbol, depth = 0)
             }
@@ -357,7 +362,9 @@ private fun BranchHeaderRow(
         if (hasChildren) {
             Icon(
                 imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = if (expanded) "Collapse sub-recipe" else "Expand sub-recipe",
+                contentDescription = stringResource(
+                    if (expanded) R.string.cd_collapse_subrecipe else R.string.cd_expand_subrecipe,
+                ),
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(modifier = Modifier.width(6.dp))

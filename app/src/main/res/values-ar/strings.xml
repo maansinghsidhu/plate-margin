@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PlateMargin</string>
-    <string name="nav_cost_tree">شجرة التكلفة</string>
+    <string name="nav_cost_tree">شجرة التكاليف</string>
     <string name="nav_matrix">المصفوفة</string>
-    <string name="nav_pantry">المخزن</string>
+    <string name="nav_pantry">المؤونة</string>
     <string name="nav_studio">الاستوديو</string>
     <string name="shortcut_new_dish_short">طبق جديد</string>
-    <string name="shortcut_new_dish_long">بطاقة تكلفة طبق جديد</string>
+    <string name="shortcut_new_dish_long">تذكرة تكلفة طبق جديد</string>
     <string name="shortcut_import_csv_short">استيراد CSV</string>
-    <string name="shortcut_import_csv_long">استيراد أسعار الموردين</string>
+    <string name="shortcut_import_csv_long">استيراد أسعار الموردين CSV</string>
     <string name="shortcut_matrix_short">مصفوفة القائمة</string>
     <string name="shortcut_matrix_long">فتح مصفوفة الأرباع الأربعة</string>
     <string name="action_add_dish">إضافة طبق</string>
     <string name="action_add_ingredient">إضافة مكون</string>
     <string name="action_add_subrecipe">إضافة وصفة فرعية</string>
-    <string name="action_import_invoice">قارئ الفواتير</string>
-    <string name="action_import_csv">استيراد CSV المورد</string>
+    <string name="action_import_invoice">ماسح الفواتير</string>
+    <string name="action_import_csv">استيراد CSV للمورد</string>
     <string name="action_export_csv">تصدير CSV</string>
-    <string name="action_export_pdf">تقرير PDF مخصص</string>
+    <string name="action_export_pdf">PDF معتمد</string>
     <string name="action_upgrade_pro">الترقية إلى Pro</string>
     <string name="action_restore_purchases">استعادة المشتريات</string>
     <string name="action_sync_now">مزامنة الآن</string>
-    <string name="action_sign_in_google">تسجيل الدخول عبر Google</string>
+    <string name="action_sign_in_google">تسجيل الدخول بواسطة Google</string>
     <string name="action_sign_out">تسجيل الخروج</string>
     <string name="action_save">حفظ</string>
     <string name="action_cancel">إلغاء</string>
@@ -29,20 +29,101 @@
     <string name="action_back">رجوع</string>
     <string name="label_plate_cost">تكلفة الطبق</string>
     <string name="label_menu_price">سعر القائمة</string>
-    <string name="label_food_cost_pct" formatted="false">نسبة تكلفة الطعام %</string>
-    <string name="label_target_margin_pct" formatted="false">نسبة التكلفة المستهدفة %</string>
+    <string formatted="false" name="label_food_cost_pct">نسبة تكلفة الطعام %</string>
+    <string formatted="false" name="label_target_margin_pct">نسبة تكلفة الطعام المستهدفة %</string>
     <string name="label_suggested_price">السعر المقترح</string>
     <string name="label_contribution_margin">هامش المساهمة</string>
-    <string name="label_yield_pct" formatted="false">نسبة الصافي EP %</string>
-    <string name="label_q_factor" formatted="false">معامل الهدر Q %</string>
-    <string name="label_labor_overhead">العمالة والمصاريف العامة</string>
+    <string formatted="false" name="label_yield_pct">نسبة العائد EP %</string>
+    <string formatted="false" name="label_q_factor">عامل Q %</string>
+    <string name="label_labor_overhead">العمالة والنفقات العامة</string>
     <string name="quadrant_star">نجم</string>
-    <string name="quadrant_plowhorse">حصان العمل</string>
+    <string name="quadrant_plowhorse">رائج</string>
     <string name="quadrant_puzzle">لغز</string>
     <string name="quadrant_dog">ضعيف</string>
     <string name="paywall_title">PlateMargin Pro</string>
-    <string name="paywall_subtitle">افتح مسح الفواتير بالذكاء الاصطناعي Gemini 2.5 Flash وتقارير PDF والمزامنة السحابية لعدة مطابخ.</string>
-    <string name="empty_dishes_title">لا توجد أطباق مسعرة بعد</string>
-    <string name="empty_dishes_subtitle">أضف طبقك الأول لفحص شجرة تكلفة AP إلى EP والهامش المستهدف.</string>
+    <string name="paywall_subtitle">فتح ميزة قراءة الفواتير OCR بـ Gemini 2.5 Flash، وملفات PDF للتموين، والمزامنة السحابية.</string>
+    <string name="empty_dishes_title">لم يتم حساب تكلفة أي أطباق بعد</string>
+    <string name="empty_dishes_subtitle">أضف طبقك الأول لفحص شجرة التكاليف AP إلى EP والهامش المستهدف.</string>
     <string name="privacy_policy_label">سياسة الخصوصية</string>
+    <string name="action_share_prep_ticket">مشاركة تذكرة التجهيز</string>
+    <string name="action_delete_dish">حذف الطبق</string>
+    <string name="label_margin_per_plate">الهامش / الطبق</string>
+    <string name="action_apply_price">تطبيق السعر</string>
+    <string name="title_recursive_cost_tree">شجرة التكاليف المتكررة AP -&gt; EP</string>
+    <string name="cd_collapse_subrecipe">طي الوصفة الفرعية</string>
+    <string name="cd_expand_subrecipe">توسيع الوصفة الفرعية</string>
+    <string name="matrix_chart_title">الشعبية مقابل هامش المساهمة</string>
+    <string name="matrix_tap_bubble">النقر على الفقاعة</string>
+    <string name="action_continue_free">المتابعة مجاناً</string>
+    <string name="paywall_pending_purchase">تم اكتشاف عملية شراء معلقة. سيتم فتح إصدار Pro تلقائياً بمجرد تأكيد الدفع عبر Google Play.</string>
+    <string name="paywall_feature_ocr">• قراءة فواتير الموردين OCR بـ Gemini 2.5 Flash وتنبيهات ارتفاع الأسعار</string>
+    <string name="paywall_feature_pdf">• مصدّر تقارير PDF للشيف والتموين</string>
+    <string name="paywall_feature_sync">• مزامنة الفريق والنسخ الاحتياطي السحابي (Firestore)</string>
+    <string name="paywall_qa_preview_title">معاينة QA / Pro بدون إنترنت</string>
+    <string name="paywall_qa_preview_subtitle">اختبار قراءة الفواتير وتصدير PDF بدون اتصال</string>
+    <string name="paywall_active_plan">الخطة النشطة</string>
+    <string name="paywall_select_plan_fmt">تحديد %1$s</string>
+    <string name="title_menu_quadrant_matrix">مصفوفة أرباع القائمة</string>
+    <string name="label_popularity_share">حصة الشعبية</string>
+    <string name="action_drill_into_tree">الانتقال لشجرة التكاليف</string>
+    <string name="title_add_vendor_ingredient">إضافة مكون من المورد</string>
+    <string name="title_edit_ingredient">تعديل المكون</string>
+    <string name="field_ingredient_name">اسم المكون</string>
+    <string name="field_vendor">المورد</string>
+    <string name="field_ap_pack_size">حجم عبوة AP</string>
+    <string name="field_pack_price">سعر العبوة</string>
+    <string formatted="false" name="field_ep_yield_range">نسبة عائد التقشير/الطهي EP % (1-100)</string>
+    <string name="title_new_subrecipe">وصفة تحضير فرعية جديدة</string>
+    <string name="field_subrecipe_name">اسم الوصفة الفرعية</string>
+    <string name="field_batch_yield_liters">عائد الدفعة (لتر)</string>
+    <string formatted="false" name="field_q_factor_waste">عامل Q للتوابل/الهدر %</string>
+    <string name="title_csv_import">استيراد أسعار الموردين CSV</string>
+    <string name="subtitle_csv_import">الصق أو شارك ملف CSV للمورد لتحديث تكاليف المكونات في جميع الوصفات.</string>
+    <string name="field_vendor_csv_data">بيانات CSV للمورد</string>
+    <string name="action_apply_vendor_prices">تطبيق أسعار الموردين</string>
+    <string name="title_invoice_ocr">قراءة الفواتير OCR بـ Gemini 2.5 Flash</string>
+    <string name="subtitle_invoice_ocr">اختر صورة فاتورة أو حلل البنود لاكتشاف ارتفاع الأسعار تلقائياً.</string>
+    <string name="field_invoice_ocr_text">بنود الفاتورة أو نص OCR</string>
+    <string name="action_pick_invoice_photo">اختيار صورة الفاتورة</string>
+    <string name="action_extract_line_items">استخراج البنود</string>
+    <string name="status_analyzing_invoice">جاري تحليل فاتورة الموزع...</string>
+    <string name="action_apply_price_updates">تطبيق تحديثات الأسعار</string>
+    <string name="title_dish_cost_ticket">تذكرة تكلفة الطبق</string>
+    <string name="field_search_dishes">البحث عن الأطباق أو الفئات</string>
+    <string name="kpi_avg_food_cost">متوسط تكلفة الطعام</string>
+    <string name="kpi_weekly_gross_profit">إجمالي الربح الأسبوعي</string>
+    <string name="kpi_dishes_count">الأطباق</string>
+    <string name="action_csv_short">CSV</string>
+    <string name="action_pdf_short">PDF</string>
+    <string name="action_pdf_pro_short">PDF (Pro)</string>
+    <string name="field_dish_name">اسم الطبق</string>
+    <string name="field_category">الفئة</string>
+    <string name="field_menu_price">سعر القائمة</string>
+    <string name="field_weekly_units_sold">الوحدات المباعة أسبوعياً</string>
+    <string name="title_studio_settings">استوديو المطبخ والمزامنة</string>
+    <string name="settings_defaults_theme">إعدادات المطبخ والمظهر</string>
+    <string name="field_kitchen_name">اسم المطبخ / المخبز</string>
+    <string name="action_save_kitchen_name">حفظ اسم المطبخ</string>
+    <string name="label_currency_symbol">رمز العملة</string>
+    <string name="settings_dynamic_color_title">الألوان الديناميكية Material You</string>
+    <string name="settings_dynamic_color_subtitle">دمج درجات خلفية النظام بدلاً من لوحة Bistro</string>
+    <string name="settings_data_legal">البيانات والشئون القانونية</string>
+    <string name="action_reset_sample_catalog">إعادة تعيين كتالوج Bistro التجريبي</string>
+    <string name="settings_pro_unlocked_preview">تم الفتح عبر معاينة QA / Pro بدون إنترنت.</string>
+    <string name="settings_free_tier_summary">الإصدار المجاني يتضمن أشجار التكاليف وتصدير CSV. قم بالترقية لقراءة الفواتير بـ Gemini وPDF والمزامنة السحابية.</string>
+    <string name="settings_pro_active">PlateMargin Pro نشط</string>
+    <string name="settings_free_tier">PlateMargin الإصدار المجاني</string>
+    <string name="action_manage_pro_plans">إدارة خطط Pro</string>
+    <string name="settings_debug_preview_title">معاينة التصحيح / QA Pro</string>
+    <string name="settings_debug_preview_subtitle">اختبار ميزات Pro بدون اتصال بدون نظام دفع Google Play</string>
+    <string name="settings_cloud_sync_title">مزامنة مطبخ سحابية اختيارية</string>
+    <string name="settings_cloud_sync_offline_summary">التخزين المحلي مفعل. سجل الدخول اختيارياً لمزامنة Pro مع Firestore.</string>
+    <string name="pantry_tab_ingredients">المكونات</string>
+    <string name="pantry_tab_subrecipes">الوصفات الفرعية</string>
+    <string name="pantry_tab_price_log">سجل الأسعار</string>
+    <string name="title_vendor_pantry">مؤونة الموردين والتجهيز</string>
+    <string name="action_ingredient_short">مكون</string>
+    <string name="action_subrecipe_plus">+ وصفة فرعية</string>
+    <string name="action_invoice_ocr">قراءة الفاتورة OCR</string>
+    <string name="action_invoice_ocr_pro">قراءة الفاتورة OCR (Pro)</string>
 </resources>

@@ -80,7 +80,7 @@ fun ProPaywallSheet(
                 onClick = onDismiss,
                 modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
             ) {
-                Text("Continue Free")
+                Text(stringResource(R.string.action_continue_free))
             }
         }
     }
@@ -101,7 +101,7 @@ private fun PaywallHeroHeader(entitlement: EntitlementState) {
         )
         if (entitlement.isPendingPurchase) {
             Text(
-                text = "Pending purchase detected. Pro unlocks automatically once Play settles payment.",
+                text = stringResource(R.string.paywall_pending_purchase),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier
@@ -111,12 +111,12 @@ private fun PaywallHeroHeader(entitlement: EntitlementState) {
             )
         }
         Text(
-            text = "• Gemini 2.5 Flash vendor invoice OCR & price-spike alerts",
+            text = stringResource(R.string.paywall_feature_ocr),
             style = MaterialTheme.typography.bodyMedium,
         )
-        Text("• Branded chef & catering quote PDF report exporter", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.paywall_feature_pdf), style = MaterialTheme.typography.bodyMedium)
         Text(
-            text = "• Multi-kitchen team sync & cloud backup (Named Firestore)",
+            text = stringResource(R.string.paywall_feature_sync),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -136,9 +136,9 @@ private fun PaywallPreviewToggleRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("QA / Offline Pro Preview", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.paywall_qa_preview_title), style = MaterialTheme.typography.titleSmall)
             Text(
-                text = "Test Pro invoice OCR & PDF export offline",
+                text = stringResource(R.string.paywall_qa_preview_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -205,7 +205,13 @@ private fun PlanOptionCard(
             onClick = onClick,
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 48.dp),
         ) {
-            Text(if (isActive) "Active Plan" else "Select ${plan.title}")
+            Text(
+                if (isActive) {
+                    stringResource(R.string.paywall_active_plan)
+                } else {
+                    stringResource(R.string.paywall_select_plan_fmt, plan.title)
+                },
+            )
         }
     }
 }
