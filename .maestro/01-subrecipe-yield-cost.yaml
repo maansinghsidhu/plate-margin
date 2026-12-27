@@ -1,0 +1,21 @@
+appId: com.northfield.platemargin
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Bistro Northfield"
+- scrollUntilVisible:
+    element:
+      id: "card_dish_dish_brioche_burger"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "card_dish_dish_brioche_burger"
+- assertVisible: "Dish Cost Ticket"
+- assertVisible: "Recursive AP -> EP Cost Tree"
+- assertVisible:
+    id: "slider_target_food_cost"
+- assertVisible:
+    id: "btn_apply_suggested_price"
+- tapOn:
+    id: "btn_apply_suggested_price"
+- takeScreenshot: "01-subrecipe-yield-cost"

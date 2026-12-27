@@ -13,7 +13,9 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.northfield.platemargin.BuildConfig
 import com.northfield.platemargin.data.preferences.PreferencesRepository
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -54,7 +56,7 @@ data class EntitlementState(
     val statusMessage: String? = null,
     val plans: List<BillingPlanOption> = defaultPlans(),
 ) {
-    val isPro: Boolean get() = hasPlayPro || isProPreviewEnabled
+    val isPro: Boolean get() = hasPlayPro || (BuildConfig.DEBUG && isProPreviewEnabled)
 
     companion object {
         fun defaultPlans(): List<BillingPlanOption> = listOf(
@@ -145,8 +147,9 @@ class PlayBillingEntitlementRepository(
     private val _state = MutableStateFlow(EntitlementState())
     override val state: StateFlow<EntitlementState> = _state.asStateFlow()
 
-    private val productDetailsById = mutableMapOf<String, ProductDetails>()
-    private val observedPurchases = mutableMapOf<String, Purchase>()
+    private val productDetailsById = ConcurrentHashMap<String, ProductDetails>()
+    private val subsPurchases = ConcurrentHashMap<String, Purchase>()
+    private val inAppPurchases = ConcurrentHashMap<String, Purchase>()
 
     private val billingClient: BillingClient = BillingClient.newBuilder(context.applicationContext)
         .setListener(this)
@@ -214,13 +217,15 @@ class PlayBillingEntitlementRepository(
 
         billingClient.queryPurchasesAsync(subsParams) { subsResult, subsList ->
             if (subsResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                subsList.forEach { observedPurchases[it.purchaseToken] = it }
+                subsPurchases.clear()
+                subsList.forEach { subsPurchases[it.purchaseToken] = it }
             }
             billingClient.queryPurchasesAsync(inAppParams) { inAppResult, inAppList ->
                 if (inAppResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    inAppList.forEach { observedPurchases[it.purchaseToken] = it }
+                    inAppPurchases.clear()
+                    inAppList.forEach { inAppPurchases[it.purchaseToken] = it }
                 }
-                applyPurchaseList(observedPurchases.values.toList())
+                applyPurchaseList(subsPurchases.values.toList() + inAppPurchases.values.toList())
             }
         }
     }
@@ -260,7 +265,8 @@ class PlayBillingEntitlementRepository(
             _state.update { it.copy(statusMessage = "Reconnecting to Google Play...") }
             return
         }
-        observedPurchases.clear()
+        subsPurchases.clear()
+        inAppPurchases.clear()
         refreshPurchases()
         _state.update { it.copy(statusMessage = "Checked Google Play for existing purchases.") }
     }
@@ -285,8 +291,15 @@ class PlayBillingEntitlementRepository(
     ) {
         when (billingResult.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                purchases?.forEach { observedPurchases[it.purchaseToken] = it }
-                applyPurchaseList(observedPurchases.values.toList())
+                purchases?.forEach { purchase ->
+                    val isSub = purchase.products.any { it in ProCatalog.subscriptionIds }
+                    if (isSub) {
+                        subsPurchases[purchase.purchaseToken] = purchase
+                    } else {
+                        inAppPurchases[purchase.purchaseToken] = purchase
+                    }
+                }
+                applyPurchaseList(subsPurchases.values.toList() + inAppPurchases.values.toList())
             }
             BillingClient.BillingResponseCode.USER_CANCELED ->
                 _state.update { it.copy(statusMessage = "Purchase canceled.") }

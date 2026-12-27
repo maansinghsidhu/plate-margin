@@ -244,12 +244,17 @@ private fun DrawScope.drawQuadrantHeaders(
     labelStyle: TextStyle,
 ) {
     val style = labelStyle.copy(color = onSurface.copy(alpha = 0.72f))
-    drawText(textMeasurer, "PUZZLES", topLeft = Offset(geo.left + 8f, geo.top + 6f), style = style)
+    val puzzlesLayout = textMeasurer.measure("PUZZLES", style)
+    drawText(puzzlesLayout, topLeft = Offset(geo.left + 8f, geo.top + 6f))
     val starLayout = textMeasurer.measure("STARS", style)
     drawText(starLayout, topLeft = Offset(geo.right - starLayout.size.width - 8f, geo.top + 6f))
-    drawText(textMeasurer, "DOGS", topLeft = Offset(geo.left + 8f, geo.bottom - 22f), style = style)
+    val dogsLayout = textMeasurer.measure("DOGS", style)
+    drawText(dogsLayout, topLeft = Offset(geo.left + 8f, geo.bottom - dogsLayout.size.height - 6f))
     val plowLayout = textMeasurer.measure("PLOWHORSES", style)
-    drawText(plowLayout, topLeft = Offset(geo.right - plowLayout.size.width - 8f, geo.bottom - 22f))
+    drawText(
+        plowLayout,
+        topLeft = Offset(geo.right - plowLayout.size.width - 8f, geo.bottom - plowLayout.size.height - 6f),
+    )
 }
 
 private fun computeCutoffCoordinates(

@@ -36,12 +36,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.northfield.platemargin.R
@@ -55,23 +58,28 @@ import java.util.Locale
 import java.util.UUID
 import kotlin.math.roundToLong
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun IngredientEditDialog(
     initial: VendorIngredient?,
     onDismiss: () -> Unit,
     onSave: (VendorIngredient) -> Unit,
 ) {
-    var name by remember { mutableStateOf(initial?.name.orEmpty()) }
-    var vendor by remember { mutableStateOf(initial?.vendorName ?: "Local Distributor") }
-    var packSizeText by remember { mutableStateOf((initial?.packSize ?: 5.0).toString()) }
-    var selectedUnit by remember { mutableStateOf(initial?.purchaseUnit ?: PurchaseUnit.KG) }
-    var priceText by remember {
+    var name by rememberSaveable(initial?.id) { mutableStateOf(initial?.name.orEmpty()) }
+    var vendor by rememberSaveable(initial?.id) { mutableStateOf(initial?.vendorName ?: "Local Distributor") }
+    var packSizeText by rememberSaveable(initial?.id) { mutableStateOf((initial?.packSize ?: 5.0).toString()) }
+    var selectedUnitName by rememberSaveable(initial?.id) {
+        mutableStateOf((initial?.purchaseUnit ?: PurchaseUnit.KG).name)
+    }
+    val selectedUnit = PurchaseUnit.entries.firstOrNull { it.name == selectedUnitName } ?: PurchaseUnit.KG
+    var priceText by rememberSaveable(initial?.id) {
         mutableStateOf(String.format(Locale.US, "%.2f", (initial?.packPriceCents ?: 4200L) / 100.0))
     }
-    var yieldText by remember { mutableStateOf((initial?.yieldPercent ?: 85.0).toString()) }
+    var yieldText by rememberSaveable(initial?.id) { mutableStateOf((initial?.yieldPercent ?: 85.0).toString()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(if (initial == null) "Add Vendor Ingredient" else "Edit Ingredient") },
         text = {
             Column(
@@ -98,7 +106,7 @@ fun IngredientEditDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                 )
-                UnitChipStrip(selectedUnit = selectedUnit, onSelect = { selectedUnit = it })
+                UnitChipStrip(selectedUnit = selectedUnit, onSelect = { selectedUnitName = it.name })
                 OutlinedTextField(
                     value = priceText,
                     onValueChange = { priceText = it },
@@ -180,23 +188,28 @@ private fun UnitChipStrip(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun SubRecipeDialog(
     ingredients: List<VendorIngredient>,
     onDismiss: () -> Unit,
     onSave: (SubRecipe) -> Unit,
 ) {
-    var name by remember { mutableStateOf("") }
-    var yieldQtyText by remember { mutableStateOf("1.0") }
-    var qFactorText by remember { mutableStateOf("4.0") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var yieldQtyText by rememberSaveable { mutableStateOf("1.0") }
+    var qFactorText by rememberSaveable { mutableStateOf("4.0") }
     val firstIng = ingredients.firstOrNull()
-    var firstIngQtyText by remember { mutableStateOf("400") }
+    var firstIngQtyText by rememberSaveable { mutableStateOf("400") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text("New Prep Sub-Recipe") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -264,14 +277,14 @@ fun SubRecipeDialog(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun VendorCsvImportSheet(
     initialText: String,
     onDismiss: () -> Unit,
     onImportCsv: (String) -> Unit,
 ) {
-    var csvText by remember(initialText) {
+    var csvText by rememberSaveable(initialText) {
         mutableStateOf(
             initialText.ifBlank {
                 "Ingredient,Category,Vendor,PackSize,Unit,Price,Yield\n" +
@@ -282,7 +295,14 @@ fun VendorCsvImportSheet(
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { testTagsAsResourceId = true }
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Text("Vendor Price CSV Import", style = MaterialTheme.typography.headlineSmall)
             Text(
                 text = "Paste or share a vendor CSV to update ingredient pack costs across all recipes.",
@@ -308,7 +328,7 @@ fun VendorCsvImportSheet(
 }
 
 @Suppress("DEPRECATION")
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun InvoiceParserSheet(
     isParsing: Boolean,
@@ -319,7 +339,7 @@ fun InvoiceParserSheet(
     onApplyParsedInvoice: () -> Unit,
 ) {
     val context = LocalContext.current
-    var invoiceSnippet by remember {
+    var invoiceSnippet by rememberSaveable {
         mutableStateOf(
             "Dry-Aged Beef Chuck 5kg - \$78.50\n" +
                 "Cultured Normandy Butter 2.5kg - \$36.25\n" +
@@ -340,7 +360,11 @@ fun InvoiceParserSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { testTagsAsResourceId = true }
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Gemini 2.5 Flash Invoice OCR", style = MaterialTheme.typography.headlineSmall)

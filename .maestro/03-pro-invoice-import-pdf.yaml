@@ -1,0 +1,41 @@
+appId: com.northfield.platemargin
+---
+- launchApp
+- tapOn:
+    id: "tab_studio"
+- scrollUntilVisible:
+    element:
+      id: "switch_pro_preview"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "switch_pro_preview"
+- scrollUntilVisible:
+    element:
+      id: "btn_open_paywall"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_open_paywall"
+- assertVisible: "PlateMargin Pro"
+- assertVisible:
+    id: "plan_platemargin_pro_yearly"
+- back
+- tapOn:
+    id: "tab_pantry"
+- tapOn:
+    id: "btn_invoice_parser"
+- assertVisible: "Gemini 2.5 Flash Invoice OCR"
+- tapOn:
+    id: "btn_run_invoice_parse"
+- extendedWaitUntil:
+    visible:
+      id: "btn_apply_invoice_updates"
+    timeout: 10000
+- takeScreenshot: "03-pro-invoice-import-pdf"
+- tapOn:
+    id: "btn_apply_invoice_updates"
+- tapOn:
+    id: "tab_cost_tree"
+- assertVisible:
+    id: "btn_export_pdf"

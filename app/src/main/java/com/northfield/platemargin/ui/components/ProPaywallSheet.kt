@@ -23,18 +23,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
+import com.northfield.platemargin.BuildConfig
 import com.northfield.platemargin.R
 import com.northfield.platemargin.data.billing.BillingPlanOption
 import com.northfield.platemargin.data.billing.EntitlementState
 import com.northfield.platemargin.ui.theme.TabularCostStyle
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun ProPaywallSheet(
     entitlement: EntitlementState,
@@ -48,6 +51,7 @@ fun ProPaywallSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics { testTagsAsResourceId = true }
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -66,10 +70,12 @@ fun ProPaywallSheet(
             ) {
                 Text(stringResource(R.string.action_restore_purchases))
             }
-            PaywallPreviewToggleRow(
-                enabled = entitlement.isProPreviewEnabled,
-                onToggle = onToggleProPreview,
-            )
+            if (BuildConfig.DEBUG) {
+                PaywallPreviewToggleRow(
+                    enabled = entitlement.isProPreviewEnabled,
+                    onToggle = onToggleProPreview,
+                )
+            }
             TextButton(
                 onClick = onDismiss,
                 modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),

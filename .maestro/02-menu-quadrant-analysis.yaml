@@ -1,0 +1,20 @@
+appId: com.northfield.platemargin
+---
+- launchApp
+- tapOn:
+    id: "tab_matrix"
+- assertVisible: "Menu Quadrant Matrix"
+- assertVisible:
+    id: "canvas_menu_matrix"
+- tapOn:
+    id: "chip_matrix_dish_duck_confit"
+- assertVisible: "Crispy Confit Duck Leg"
+- takeScreenshot: "02-menu-quadrant-analysis"
+- scrollUntilVisible:
+    element:
+      id: "btn_drill_into_tree"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "btn_drill_into_tree"
+- assertVisible: "Dish Cost Ticket"

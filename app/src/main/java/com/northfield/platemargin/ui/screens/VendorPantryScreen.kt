@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,10 +67,13 @@ fun VendorPantryScreen(
     onAction: (KitchenAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var activeSection by remember { mutableStateOf(PantrySection.INGREDIENTS) }
-    var editingIngredient by remember { mutableStateOf<VendorIngredient?>(null) }
-    var showAddIngredient by remember { mutableStateOf(false) }
-    var showAddSubRecipe by remember { mutableStateOf(false) }
+    var activeSectionName by rememberSaveable { mutableStateOf(PantrySection.INGREDIENTS.name) }
+    val activeSection = PantrySection.entries.firstOrNull { it.name == activeSectionName }
+        ?: PantrySection.INGREDIENTS
+    var editingIngredientId by rememberSaveable { mutableStateOf<String?>(null) }
+    val editingIngredient = state.ingredients.firstOrNull { it.id == editingIngredientId }
+    var showAddIngredient by rememberSaveable { mutableStateOf(false) }
+    var showAddSubRecipe by rememberSaveable { mutableStateOf(false) }
     val symbol = state.preferences.currencySymbol
     val subMap = remember(state.subRecipes) { state.subRecipes.associateBy { it.id } }
     val ingMap = remember(state.ingredients) { state.ingredients.associateBy { it.id } }
@@ -99,7 +103,7 @@ fun VendorPantryScreen(
                 PantrySection.entries.forEach { sec ->
                     FilterChip(
                         selected = activeSection == sec,
-                        onClick = { activeSection = sec },
+                        onClick = { activeSectionName = sec.name },
                         label = { Text(sec.label) },
                         modifier = Modifier.heightIn(min = 48.dp),
                     )
@@ -111,7 +115,7 @@ fun VendorPantryScreen(
                 IngredientRowCard(
                     ingredient = ing,
                     currencySymbol = symbol,
-                    onClick = { editingIngredient = ing },
+                    onClick = { editingIngredientId = ing.id },
                     onDelete = { onAction(KitchenAction.DeleteIngredient(ing.id)) },
                 )
             }
@@ -137,7 +141,7 @@ fun VendorPantryScreen(
         showAddSubRecipe = showAddSubRecipe,
         onDismissIngredient = {
             showAddIngredient = false
-            editingIngredient = null
+            editingIngredientId = null
         },
         onDismissSubRecipe = { showAddSubRecipe = false },
         onAction = onAction,
