@@ -55,10 +55,10 @@ import com.northfield.platemargin.ui.state.KitchenAction
 import com.northfield.platemargin.ui.state.PlateMarginUiState
 import java.util.Locale
 
-private enum class PantrySection(val label: String) {
-    INGREDIENTS("Ingredients"),
-    SUB_RECIPES("Sub-Recipes"),
-    PRICE_LOG("Price Log"),
+private enum class PantrySection(val labelRes: Int) {
+    INGREDIENTS(R.string.pantry_tab_ingredients),
+    SUB_RECIPES(R.string.pantry_tab_subrecipes),
+    PRICE_LOG(R.string.pantry_tab_price_log),
 }
 
 @Composable
@@ -104,7 +104,7 @@ fun VendorPantryScreen(
                     FilterChip(
                         selected = activeSection == sec,
                         onClick = { activeSectionName = sec.name },
-                        label = { Text(sec.label) },
+                        label = { Text(stringResource(sec.labelRes)) },
                         modifier = Modifier.heightIn(min = 48.dp),
                     )
                 }
@@ -159,7 +159,7 @@ private fun PantryActionsHeader(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            text = "Vendor Pantry & Prep",
+            text = stringResource(R.string.title_vendor_pantry),
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.semantics { heading() },
         )
@@ -172,23 +172,26 @@ private fun PantryActionsHeader(
                 modifier = Modifier.heightIn(min = 48.dp).testTag("btn_add_ingredient"),
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
-                Text(" Ingredient")
+                Text(" ${stringResource(R.string.action_ingredient_short)}")
             }
             OutlinedButton(onClick = onAddSubRecipe, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("+ Sub-Recipe")
+                Text(stringResource(R.string.action_subrecipe_plus))
             }
             OutlinedButton(
                 onClick = onOpenCsvImport,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("btn_open_csv_import"),
             ) {
-                Text("Import CSV")
+                Text(stringResource(R.string.shortcut_import_csv_short))
             }
             OutlinedButton(
                 onClick = onOpenInvoiceOcr,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("btn_invoice_parser"),
             ) {
                 Icon(Icons.Default.DocumentScanner, contentDescription = null)
-                Text(if (isPro) " Invoice OCR" else " Invoice OCR (Pro)")
+                val ocrLabel = stringResource(
+                    if (isPro) R.string.action_invoice_ocr else R.string.action_invoice_ocr_pro,
+                )
+                Text(" $ocrLabel")
             }
         }
     }

@@ -29,12 +29,12 @@
     <string name="action_back">Atrás</string>
     <string name="label_plate_cost">Costo del Plato</string>
     <string name="label_menu_price">Precio de Carta</string>
-    <string name="label_food_cost_pct" formatted="false">% Costo Alimentos</string>
-    <string name="label_target_margin_pct" formatted="false">% Costo Objetivo</string>
+    <string formatted="false" name="label_food_cost_pct">% Costo Alimentos</string>
+    <string formatted="false" name="label_target_margin_pct">% Costo Objetivo</string>
     <string name="label_suggested_price">Precio Sugerido</string>
     <string name="label_contribution_margin">Margen de Contribución</string>
-    <string name="label_yield_pct" formatted="false">% Rendimiento EP</string>
-    <string name="label_q_factor" formatted="false">% Factor Q</string>
+    <string formatted="false" name="label_yield_pct">% Rendimiento EP</string>
+    <string formatted="false" name="label_q_factor">% Factor Q</string>
     <string name="label_labor_overhead">Mano de Obra y Gastos</string>
     <string name="quadrant_star">Estrella</string>
     <string name="quadrant_plowhorse">Caballo de Batalla</string>
@@ -45,4 +45,85 @@
     <string name="empty_dishes_title">Sin platos costeados aún</string>
     <string name="empty_dishes_subtitle">Añade tu primer plato para inspeccionar su árbol de costos AP a EP y margen objetivo.</string>
     <string name="privacy_policy_label">Política de Privacidad</string>
+    <string name="action_share_prep_ticket">Compartir Ticket de Prep</string>
+    <string name="action_delete_dish">Eliminar Plato</string>
+    <string name="label_margin_per_plate">Margen / Plato</string>
+    <string name="action_apply_price">Aplicar Precio</string>
+    <string name="title_recursive_cost_tree">Árbol de Costos AP -&gt; EP</string>
+    <string name="cd_collapse_subrecipe">Contraer subreceta</string>
+    <string name="cd_expand_subrecipe">Expandir subreceta</string>
+    <string name="matrix_chart_title">Popularidad vs Margen de Contribución</string>
+    <string name="matrix_tap_bubble">Tocar burbuja</string>
+    <string name="action_continue_free">Continuar Gratis</string>
+    <string name="paywall_pending_purchase">Compra pendiente detectada. Pro se desbloquea automáticamente cuando Google Play confirme el pago.</string>
+    <string name="paywall_feature_ocr">• OCR de facturas de proveedores con Gemini 2.5 Flash y alertas de alzas de precios</string>
+    <string name="paywall_feature_pdf">• Exportador de reportes PDF de catering y chef con marca</string>
+    <string name="paywall_feature_sync">• Sincronización de equipos y respaldo en la nube (Firestore)</string>
+    <string name="paywall_qa_preview_title">Vista Previa QA / Offline Pro</string>
+    <string name="paywall_qa_preview_subtitle">Prueba el OCR de facturas y exportación PDF sin conexión</string>
+    <string name="paywall_active_plan">Plan Activo</string>
+    <string name="paywall_select_plan_fmt">Seleccionar %1$s</string>
+    <string name="title_menu_quadrant_matrix">Matriz de Cuadrantes del Menú</string>
+    <string name="label_popularity_share">Participación de Popularidad</string>
+    <string name="action_drill_into_tree">Ver Árbol de Costos</string>
+    <string name="title_add_vendor_ingredient">Añadir Ingrediente de Proveedor</string>
+    <string name="title_edit_ingredient">Editar Ingrediente</string>
+    <string name="field_ingredient_name">Nombre del ingrediente</string>
+    <string name="field_vendor">Proveedor</string>
+    <string name="field_ap_pack_size">Tamaño de empaque AP</string>
+    <string name="field_pack_price">Precio del empaque</string>
+    <string formatted="false" name="field_ep_yield_range">% Rendimiento EP (1-100)</string>
+    <string name="title_new_subrecipe">Nueva Subreceta de Preparación</string>
+    <string name="field_subrecipe_name">Nombre de la subreceta</string>
+    <string name="field_batch_yield_liters">Rendimiento del lote (L)</string>
+    <string formatted="false" name="field_q_factor_waste">% Factor Q especias/merma</string>
+    <string name="title_csv_import">Importar Precios CSV de Proveedor</string>
+    <string name="subtitle_csv_import">Pega o comparte un CSV de proveedor para actualizar costos de ingredientes en todas las recetas.</string>
+    <string name="field_vendor_csv_data">Datos CSV del proveedor</string>
+    <string name="action_apply_vendor_prices">Aplicar Precios de Proveedor</string>
+    <string name="title_invoice_ocr">OCR de Facturas Gemini 2.5 Flash</string>
+    <string name="subtitle_invoice_ocr">Elige una foto de factura o analiza líneas para detectar alzas de precios automáticamente.</string>
+    <string name="field_invoice_ocr_text">Líneas de factura o texto OCR</string>
+    <string name="action_pick_invoice_photo">Elegir Foto de Factura</string>
+    <string name="action_extract_line_items">Extraer Líneas</string>
+    <string name="status_analyzing_invoice">Analizando factura del distribuidor...</string>
+    <string name="action_apply_price_updates">Aplicar Actualizaciones de Precios</string>
+    <string name="title_dish_cost_ticket">Ticket de Costo de Plato</string>
+    <string name="field_search_dishes">Buscar platos o categorías</string>
+    <string name="kpi_avg_food_cost">Costo Promedio de Alimentos</string>
+    <string name="kpi_weekly_gross_profit">Ganancia Bruta Semanal</string>
+    <string name="kpi_dishes_count">Platos</string>
+    <string name="action_csv_short">CSV</string>
+    <string name="action_pdf_short">PDF</string>
+    <string name="action_pdf_pro_short">PDF (Pro)</string>
+    <string name="field_dish_name">Nombre del plato</string>
+    <string name="field_category">Categoría</string>
+    <string name="field_menu_price">Precio de carta</string>
+    <string name="field_weekly_units_sold">Unidades vendidas por semana</string>
+    <string name="title_studio_settings">Estudio de Cocina y Sincronización</string>
+    <string name="settings_defaults_theme">Predeterminados y Tema de Cocina</string>
+    <string name="field_kitchen_name">Nombre de Cocina / Panadería</string>
+    <string name="action_save_kitchen_name">Guardar Nombre de Cocina</string>
+    <string name="label_currency_symbol">Símbolo de Moneda</string>
+    <string name="settings_dynamic_color_title">Color Dinámico Material You</string>
+    <string name="settings_dynamic_color_subtitle">Mezclar tonos del sistema en lugar de la paleta Bistro</string>
+    <string name="settings_data_legal">Datos y Legal</string>
+    <string name="action_reset_sample_catalog">Restaurar Catálogo Bistro de Ejemplo</string>
+    <string name="settings_pro_unlocked_preview">Desbloqueado mediante Vista Previa QA / Offline Pro.</string>
+    <string name="settings_free_tier_summary">El plan gratuito incluye árboles de costos y exportación CSV. Actualiza para OCR Gemini, PDFs y sincronización en la nube.</string>
+    <string name="settings_pro_active">PlateMargin Pro Activo</string>
+    <string name="settings_free_tier">PlateMargin Nivel Gratuito</string>
+    <string name="action_manage_pro_plans">Administrar Planes Pro</string>
+    <string name="settings_debug_preview_title">Vista Previa Depuración / QA Pro</string>
+    <string name="settings_debug_preview_subtitle">Prueba funciones Pro sin conexión sin Google Play Billing</string>
+    <string name="settings_cloud_sync_title">Sincronización Opcional en la Nube</string>
+    <string name="settings_cloud_sync_offline_summary">Almacenamiento local activo. Inicia sesión opcionalmente para sincronización Pro con Firestore.</string>
+    <string name="pantry_tab_ingredients">Ingredientes</string>
+    <string name="pantry_tab_subrecipes">Subrecetas</string>
+    <string name="pantry_tab_price_log">Registro de Precios</string>
+    <string name="title_vendor_pantry">Despensa y Preparación de Proveedores</string>
+    <string name="action_ingredient_short">Ingrediente</string>
+    <string name="action_subrecipe_plus">+ Subreceta</string>
+    <string name="action_invoice_ocr">OCR de Factura</string>
+    <string name="action_invoice_ocr_pro">OCR de Factura (Pro)</string>
 </resources>

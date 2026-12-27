@@ -31,6 +31,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.northfield.platemargin.R
 import com.northfield.platemargin.domain.model.DishCostSummary
 import com.northfield.platemargin.domain.model.MenuMatrixAnalysis
 import com.northfield.platemargin.domain.model.QuadrantClass
@@ -144,12 +146,12 @@ private fun CanvasHeader(onSurface: Color) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = "Popularity vs Contribution Margin",
+            text = stringResource(R.string.matrix_chart_title),
             style = MaterialTheme.typography.titleSmall,
             color = onSurface,
         )
         Text(
-            text = "Tap bubble",
+            text = stringResource(R.string.matrix_tap_bubble),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

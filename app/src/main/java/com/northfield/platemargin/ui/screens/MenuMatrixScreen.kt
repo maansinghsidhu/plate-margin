@@ -26,9 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.northfield.platemargin.R
 import com.northfield.platemargin.domain.codec.CsvAndReportCodec
 import com.northfield.platemargin.domain.model.DishCostSummary
 import com.northfield.platemargin.domain.model.QuadrantClass
@@ -117,12 +119,12 @@ private fun MatrixHeaderRow(onExportCsv: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "Menu Quadrant Matrix",
+            text = stringResource(R.string.title_menu_quadrant_matrix),
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.semantics { heading() },
         )
         OutlinedButton(onClick = onExportCsv, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text("Export CSV")
+            Text(stringResource(R.string.action_export_csv))
         }
     }
 }
@@ -196,14 +198,14 @@ private fun MatrixRecommendationCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column {
-                    Text("Popularity Share", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.label_popularity_share), style = MaterialTheme.typography.bodySmall)
                     Text(
                         text = String.format(Locale.US, "%.1f%%", summary.popularitySharePercent),
                         style = TabularCostStyle,
                     )
                 }
                 Column {
-                    Text("Contribution Margin", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.label_contribution_margin), style = MaterialTheme.typography.bodySmall)
                     Text(
                         text = "$currencySymbol${CsvAndReportCodec.formatMoneyValue(summary.contributionMarginCents)}",
                         style = TabularCostStyle,
@@ -211,7 +213,7 @@ private fun MatrixRecommendationCard(
                     )
                 }
                 Column {
-                    Text("Suggested Price", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.label_suggested_price), style = MaterialTheme.typography.bodySmall)
                     Text(
                         text = "$currencySymbol${CsvAndReportCodec.formatMoneyValue(summary.suggestedMenuPriceCents)}",
                         style = TabularCostStyle,
@@ -222,7 +224,7 @@ private fun MatrixRecommendationCard(
                 onClick = onDrillIntoCostTree,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_drill_into_tree"),
             ) {
-                Text("Drill into Cost Tree")
+                Text(stringResource(R.string.action_drill_into_tree))
             }
         }
     }

@@ -61,7 +61,7 @@ fun KitchenSettingsScreen(
     ) {
         item {
             Text(
-                text = "Kitchen Studio & Sync",
+                text = stringResource(R.string.title_studio_settings),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.semantics { heading() },
             )
@@ -116,11 +116,11 @@ private fun KitchenDefaultsCard(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Kitchen Defaults & Theme", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_defaults_theme), style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(
                 value = kitchenNameInput,
                 onValueChange = { kitchenNameInput = it },
-                label = { Text("Kitchen / Bakery Name") },
+                label = { Text(stringResource(R.string.field_kitchen_name)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -131,9 +131,9 @@ private fun KitchenDefaultsCard(
                 },
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {
-                Text("Save Kitchen Name")
+                Text(stringResource(R.string.action_save_kitchen_name))
             }
-            Text("Currency Symbol", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.label_currency_symbol), style = MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("$", "£", "€", "¥").forEach { sym ->
                     FilterChip(
@@ -150,9 +150,12 @@ private fun KitchenDefaultsCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Material You Dynamic Color", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = "Blend system wallpaper tones instead of Bistro palette",
+                        stringResource(R.string.settings_dynamic_color_title),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_dynamic_color_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -179,9 +182,9 @@ private fun DataAndLegalCard(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Data & Legal", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_data_legal), style = MaterialTheme.typography.titleMedium)
             OutlinedButton(onClick = onResetSample, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text("Reset Sample Bistro Catalog")
+                Text(stringResource(R.string.action_reset_sample_catalog))
             }
             OutlinedButton(onClick = onOpenPrivacy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.privacy_policy_label))
@@ -201,10 +204,8 @@ private fun ProMembershipCard(
     val ent = state.entitlement
     val statusText = when {
         ent.hasPlayPro -> "Unlocked via Google Play (${ent.activeProductId ?: "Pro"})."
-        ent.isProPreviewEnabled -> "Unlocked via QA / Offline Pro Preview."
-        else ->
-            "Free tier includes full offline cost trees & CSV export. " +
-                "Upgrade for Gemini invoice OCR, PDFs, and cloud sync."
+        ent.isProPreviewEnabled -> stringResource(R.string.settings_pro_unlocked_preview)
+        else -> stringResource(R.string.settings_free_tier_summary)
     }
 
     Card(
@@ -216,7 +217,7 @@ private fun ProMembershipCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = if (ent.isPro) "PlateMargin Pro Active" else "PlateMargin Free Tier",
+                text = stringResource(if (ent.isPro) R.string.settings_pro_active else R.string.settings_free_tier),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
@@ -232,7 +233,11 @@ private fun ProMembershipCard(
                     onClick = onOpenPaywall,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("btn_open_paywall"),
                 ) {
-                    Text(if (ent.isPro) "Manage Pro Plans" else stringResource(R.string.action_upgrade_pro))
+                    Text(
+                        stringResource(
+                            if (ent.isPro) R.string.action_manage_pro_plans else R.string.action_upgrade_pro,
+                        ),
+                    )
                 }
                 OutlinedButton(onClick = onRestorePurchases, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.action_restore_purchases))
@@ -245,9 +250,12 @@ private fun ProMembershipCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Debug / QA Pro Preview", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            text = "Test Pro features offline without Play Billing",
+                            stringResource(R.string.settings_debug_preview_title),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_debug_preview_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -280,12 +288,12 @@ private fun CloudSyncCard(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Optional Cloud Kitchen Sync", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_cloud_sync_title), style = MaterialTheme.typography.titleMedium)
             Text(
                 text = sync.statusMessage ?: if (sync.isSignedIn) {
                     "Signed in as ${sync.userEmail ?: sync.userDisplayName ?: "Chef"}"
                 } else {
-                    "Offline-first local storage active. Sign in optionally for Pro Firestore sync."
+                    stringResource(R.string.settings_cloud_sync_offline_summary)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

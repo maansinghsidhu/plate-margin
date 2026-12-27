@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PlateMargin</string>
-    <string name="nav_cost_tree">Albero Costi</string>
+    <string name="nav_cost_tree">Albero dei Costi</string>
     <string name="nav_matrix">Matrice</string>
     <string name="nav_pantry">Dispensa</string>
     <string name="nav_studio">Studio</string>
     <string name="shortcut_new_dish_short">Nuovo Piatto</string>
-    <string name="shortcut_new_dish_long">Nuova Scheda Costo</string>
+    <string name="shortcut_new_dish_long">Nuova Scheda Costo Piatto</string>
     <string name="shortcut_import_csv_short">Importa CSV</string>
-    <string name="shortcut_import_csv_long">Importa Listino CSV</string>
+    <string name="shortcut_import_csv_long">Importa Prezzi Fornitore</string>
     <string name="shortcut_matrix_short">Matrice Menu</string>
     <string name="shortcut_matrix_long">Apri Matrice 4 Quadranti</string>
     <string name="action_add_dish">Aggiungi Piatto</string>
@@ -17,7 +17,7 @@
     <string name="action_import_invoice">Lettore Fatture</string>
     <string name="action_import_csv">Importa CSV Fornitore</string>
     <string name="action_export_csv">Esporta CSV</string>
-    <string name="action_export_pdf">PDF Brandizzato</string>
+    <string name="action_export_pdf">PDF Personalizzato</string>
     <string name="action_upgrade_pro">Passa a Pro</string>
     <string name="action_restore_purchases">Ripristina Acquisti</string>
     <string name="action_sync_now">Sincronizza Ora</string>
@@ -29,20 +29,101 @@
     <string name="action_back">Indietro</string>
     <string name="label_plate_cost">Costo Piatto</string>
     <string name="label_menu_price">Prezzo Menu</string>
-    <string name="label_food_cost_pct" formatted="false">Food Cost %</string>
-    <string name="label_target_margin_pct" formatted="false">Food Cost Obiettivo %</string>
-    <string name="label_suggested_price">Prezzo Suggerito</string>
-    <string name="label_contribution_margin">Margine Contribuzione</string>
-    <string name="label_yield_pct" formatted="false">Resa EP %</string>
-    <string name="label_q_factor" formatted="false">Fattore Q %</string>
-    <string name="label_labor_overhead">Lavoro e Spese Generali</string>
+    <string formatted="false" name="label_food_cost_pct">% Food Cost</string>
+    <string formatted="false" name="label_target_margin_pct">% Food Cost Obiettivo</string>
+    <string name="label_suggested_price">Prezzo Sugerito</string>
+    <string name="label_contribution_margin">Margine di Contribuzione</string>
+    <string formatted="false" name="label_yield_pct">% Resa EP</string>
+    <string formatted="false" name="label_q_factor">% Fattore Q</string>
+    <string name="label_labor_overhead">Manodopera e Spese</string>
     <string name="quadrant_star">Stella</string>
-    <string name="quadrant_plowhorse">Cavallo di Battaglia</string>
+    <string name="quadrant_plowhorse">Cavallo da Battaglia</string>
     <string name="quadrant_puzzle">Enigma</string>
     <string name="quadrant_dog">Cane</string>
     <string name="paywall_title">PlateMargin Pro</string>
-    <string name="paywall_subtitle">Sblocca OCR fatture Gemini 2.5 Flash, PDF catering personalizzati e sync multi-cucina.</string>
+    <string name="paywall_subtitle">Sblocca OCR fatture Gemini 2.5 Flash, PDF catering personalizzati e sincronizzazione cloud.</string>
     <string name="empty_dishes_title">Nessun piatto calcolato</string>
-    <string name="empty_dishes_subtitle">Aggiungi il primo piatto per vedere l\'albero dei costi AP-EP e il margine obiettivo.</string>
-    <string name="privacy_policy_label">Informativa Privacy</string>
+    <string name="empty_dishes_subtitle">Aggiungi il tuo primo piatto per ispezionare l\'albero dei costi AP-EP e il margine.</string>
+    <string name="privacy_policy_label">Informativa sulla Privacy</string>
+    <string name="action_share_prep_ticket">Condividi Scheda Prep</string>
+    <string name="action_delete_dish">Elimina Piatto</string>
+    <string name="label_margin_per_plate">Margine / Piatto</string>
+    <string name="action_apply_price">Applica Prezzo</string>
+    <string name="title_recursive_cost_tree">Albero dei Costi AP -&gt; EP</string>
+    <string name="cd_collapse_subrecipe">Comprimi sottoricetta</string>
+    <string name="cd_expand_subrecipe">Espandi sottoricetta</string>
+    <string name="matrix_chart_title">Popolarità vs Margine di Contribuzione</string>
+    <string name="matrix_tap_bubble">Tocca bolla</string>
+    <string name="action_continue_free">Continua Gratis</string>
+    <string name="paywall_pending_purchase">Acquisto in sospeso. Pro si sbloccherà non appena Google Play confermerà il pagamento.</string>
+    <string name="paywall_feature_ocr">• OCR fatture fornitore con Gemini 2.5 Flash &amp; avvisi rincari</string>
+    <string name="paywall_feature_pdf">• Esportatore report PDF per chef e catering</string>
+    <string name="paywall_feature_sync">• Sincronizzazione team &amp; backup cloud (Firestore)</string>
+    <string name="paywall_qa_preview_title">Anteprima QA / Pro Offline</string>
+    <string name="paywall_qa_preview_subtitle">Testa OCR e PDF offline senza fatturazione Play</string>
+    <string name="paywall_active_plan">Piano Attivo</string>
+    <string name="paywall_select_plan_fmt">Seleziona %1$s</string>
+    <string name="title_menu_quadrant_matrix">Matrice Quadranti Menu</string>
+    <string name="label_popularity_share">Quota Popolarità</string>
+    <string name="action_drill_into_tree">Esplora Albero Costi</string>
+    <string name="title_add_vendor_ingredient">Aggiungi Ingrediente Fornitore</string>
+    <string name="title_edit_ingredient">Modifica Ingrediente</string>
+    <string name="field_ingredient_name">Nome ingrediente</string>
+    <string name="field_vendor">Fornitore</string>
+    <string name="field_ap_pack_size">Dimensione confezione AP</string>
+    <string name="field_pack_price">Prezzo confezione</string>
+    <string formatted="false" name="field_ep_yield_range">% Resa EP pulizia/cottura (1-100)</string>
+    <string name="title_new_subrecipe">Nuova Sottoricetta di Prep</string>
+    <string name="field_subrecipe_name">Nome sottoricetta</string>
+    <string name="field_batch_yield_liters">Resa lotto (L)</string>
+    <string formatted="false" name="field_q_factor_waste">% Fattore Q spezie/scarti</string>
+    <string name="title_csv_import">Importazione Prezzi CSV Fornitore</string>
+    <string name="subtitle_csv_import">Incolla o condividi un CSV per aggiornare i costi degli ingredienti in tutte le ricette.</string>
+    <string name="field_vendor_csv_data">Dati CSV fornitore</string>
+    <string name="action_apply_vendor_prices">Applica Prezzi Fornitore</string>
+    <string name="title_invoice_ocr">OCR Fatture Gemini 2.5 Flash</string>
+    <string name="subtitle_invoice_ocr">Scegli una foto fattura o analizza le voci per rilevare variazioni di prezzo.</string>
+    <string name="field_invoice_ocr_text">Voci fattura o testo OCR</string>
+    <string name="action_pick_invoice_photo">Scegli Foto Fattura</string>
+    <string name="action_extract_line_items">Estrai Voci</string>
+    <string name="status_analyzing_invoice">Analisi fattura fornitore...</string>
+    <string name="action_apply_price_updates">Applica Aggiornamenti Prezzo</string>
+    <string name="title_dish_cost_ticket">Scheda Costo Piatto</string>
+    <string name="field_search_dishes">Cerca piatti o categorie</string>
+    <string name="kpi_avg_food_cost">Food Cost Medio</string>
+    <string name="kpi_weekly_gross_profit">Utile Lordo Settimanale</string>
+    <string name="kpi_dishes_count">Piatti</string>
+    <string name="action_csv_short">CSV</string>
+    <string name="action_pdf_short">PDF</string>
+    <string name="action_pdf_pro_short">PDF (Pro)</string>
+    <string name="field_dish_name">Nome piatto</string>
+    <string name="field_category">Categoria</string>
+    <string name="field_menu_price">Prezzo menu</string>
+    <string name="field_weekly_units_sold">Unità vendute a settimana</string>
+    <string name="title_studio_settings">Studio Cucina &amp; Sync</string>
+    <string name="settings_defaults_theme">Predefiniti &amp; Tema Cucina</string>
+    <string name="field_kitchen_name">Nome Cucina / Panetteria</string>
+    <string name="action_save_kitchen_name">Salva Nome Cucina</string>
+    <string name="label_currency_symbol">Simbolo Valuta</string>
+    <string name="settings_dynamic_color_title">Colore Dinamico Material You</string>
+    <string name="settings_dynamic_color_subtitle">Usa i toni dello sfondo anziché la palette Bistro</string>
+    <string name="settings_data_legal">Dati &amp; Legale</string>
+    <string name="action_reset_sample_catalog">Ripristina Catalogo Bistro Esempio</string>
+    <string name="settings_pro_unlocked_preview">Sbloccato tramite Anteprima QA / Pro Offline.</string>
+    <string name="settings_free_tier_summary">Il piano gratuito include alberi dei costi ed export CSV. Passa a Pro per OCR Gemini, PDF e cloud sync.</string>
+    <string name="settings_pro_active">PlateMargin Pro Attivo</string>
+    <string name="settings_free_tier">PlateMargin Piano Gratuito</string>
+    <string name="action_manage_pro_plans">Gestisci Piani Pro</string>
+    <string name="settings_debug_preview_title">Anteprima Debug / QA Pro</string>
+    <string name="settings_debug_preview_subtitle">Testa le funzioni Pro offline senza Google Play Billing</string>
+    <string name="settings_cloud_sync_title">Sincronizzazione Cloud Facoltativa</string>
+    <string name="settings_cloud_sync_offline_summary">Memoria locale attiva. Accedi per la sincronizzazione Pro Firestore.</string>
+    <string name="pantry_tab_ingredients">Ingredienti</string>
+    <string name="pantry_tab_subrecipes">Sottoricette</string>
+    <string name="pantry_tab_price_log">Registro Prezzi</string>
+    <string name="title_vendor_pantry">Dispensa Fornitori &amp; Prep</string>
+    <string name="action_ingredient_short">Ingrediente</string>
+    <string name="action_subrecipe_plus">+ Sottoricetta</string>
+    <string name="action_invoice_ocr">OCR Fattura</string>
+    <string name="action_invoice_ocr_pro">OCR Fattura (Pro)</string>
 </resources>

@@ -77,10 +77,11 @@ fun IngredientEditDialog(
     }
     var yieldText by rememberSaveable(initial?.id) { mutableStateOf((initial?.yieldPercent ?: 85.0).toString()) }
 
+    val titleRes = if (initial == null) R.string.title_add_vendor_ingredient else R.string.title_edit_ingredient
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { testTagsAsResourceId = true },
-        title = { Text(if (initial == null) "Add Vendor Ingredient" else "Edit Ingredient") },
+        title = { Text(stringResource(titleRes)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -89,20 +90,20 @@ fun IngredientEditDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Ingredient name") },
+                    label = { Text(stringResource(R.string.field_ingredient_name)) },
                     singleLine = true,
                     modifier = Modifier.testTag("input_ingredient_name"),
                 )
                 OutlinedTextField(
                     value = vendor,
                     onValueChange = { vendor = it },
-                    label = { Text("Vendor") },
+                    label = { Text(stringResource(R.string.field_vendor)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = packSizeText,
                     onValueChange = { packSizeText = it },
-                    label = { Text("AP Pack Size") },
+                    label = { Text(stringResource(R.string.field_ap_pack_size)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                 )
@@ -110,7 +111,7 @@ fun IngredientEditDialog(
                 OutlinedTextField(
                     value = priceText,
                     onValueChange = { priceText = it },
-                    label = { Text("Pack Price") },
+                    label = { Text(stringResource(R.string.field_pack_price)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.testTag("input_ingredient_price"),
@@ -118,7 +119,7 @@ fun IngredientEditDialog(
                 OutlinedTextField(
                     value = yieldText,
                     onValueChange = { yieldText = it },
-                    label = { Text("EP Trim/Cook Yield % (1-100)") },
+                    label = { Text(stringResource(R.string.field_ep_yield_range)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.testTag("input_ingredient_yield"),
@@ -204,7 +205,7 @@ fun SubRecipeDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { testTagsAsResourceId = true },
-        title = { Text("New Prep Sub-Recipe") },
+        title = { Text(stringResource(R.string.title_new_subrecipe)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -213,21 +214,21 @@ fun SubRecipeDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Sub-recipe name") },
+                    label = { Text(stringResource(R.string.field_subrecipe_name)) },
                     singleLine = true,
                     modifier = Modifier.testTag("input_subrecipe_name"),
                 )
                 OutlinedTextField(
                     value = yieldQtyText,
                     onValueChange = { yieldQtyText = it },
-                    label = { Text("Batch yield (L)") },
+                    label = { Text(stringResource(R.string.field_batch_yield_liters)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = qFactorText,
                     onValueChange = { qFactorText = it },
-                    label = { Text("Q-Factor spice/waste %") },
+                    label = { Text(stringResource(R.string.field_q_factor_waste)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                 )
@@ -311,16 +312,16 @@ fun VendorCsvImportSheet(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Vendor Price CSV Import", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.title_csv_import), style = MaterialTheme.typography.headlineSmall)
             Text(
-                text = "Paste or share a vendor CSV to update ingredient pack costs across all recipes.",
+                text = stringResource(R.string.subtitle_csv_import),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = csvText,
                 onValueChange = { csvText = it },
-                label = { Text("Vendor CSV data") },
+                label = { Text(stringResource(R.string.field_vendor_csv_data)) },
                 minLines = 5,
                 maxLines = 8,
                 modifier = Modifier.fillMaxWidth().testTag("input_csv_import"),
@@ -329,7 +330,7 @@ fun VendorCsvImportSheet(
                 onClick = { onImportCsv(csvText) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_apply_csv_import"),
             ) {
-                Text("Apply Vendor Prices")
+                Text(stringResource(R.string.action_apply_vendor_prices))
             }
         }
     }
@@ -375,16 +376,16 @@ fun InvoiceParserSheet(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Gemini 2.5 Flash Invoice OCR", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.title_invoice_ocr), style = MaterialTheme.typography.headlineSmall)
             Text(
-                text = "Pick an invoice photo or parse line items to detect price spikes automatically.",
+                text = stringResource(R.string.subtitle_invoice_ocr),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = invoiceSnippet,
                 onValueChange = { invoiceSnippet = it },
-                label = { Text("Invoice line items or OCR text") },
+                label = { Text(stringResource(R.string.field_invoice_ocr_text)) },
                 minLines = 3,
                 maxLines = 6,
                 modifier = Modifier.fillMaxWidth().testTag("input_invoice_text"),
@@ -399,20 +400,20 @@ fun InvoiceParserSheet(
                     },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
-                    Text("Pick Invoice Photo")
+                    Text(stringResource(R.string.action_pick_invoice_photo))
                 }
                 Button(
                     onClick = { onParseTextOrSample(invoiceSnippet) },
                     enabled = !isParsing,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("btn_run_invoice_parse"),
                 ) {
-                    Text("Extract Line Items")
+                    Text(stringResource(R.string.action_extract_line_items))
                 }
             }
             if (isParsing) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CircularProgressIndicator()
-                    Text("Analyzing distributor invoice...")
+                    Text(stringResource(R.string.status_analyzing_invoice))
                 }
             }
             if (parsedResult != null) {
@@ -450,7 +451,7 @@ private fun ParsedInvoicePreviewCard(
             onClick = onApply,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_apply_invoice_updates"),
         ) {
-            Text("Apply Price Updates")
+            Text(stringResource(R.string.action_apply_price_updates))
         }
     }
 }
