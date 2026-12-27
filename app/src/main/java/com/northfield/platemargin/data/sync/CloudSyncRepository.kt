@@ -70,36 +70,38 @@ class CloudSyncRepository(
         }
     }
 
-    suspend fun signInWithGoogle(activityContext: Context): Result<Unit> = withContext(Dispatchers.Main) {
-        val firebaseReady = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
-        if (!firebaseReady) {
-            return@withContext Result.failure(
-                IllegalStateException("Cloud sync requires google-services.json in this build."),
-            )
-        }
-        val webClientId = resolveDefaultWebClientId()
-        if (webClientId.isBlank()) {
-            return@withContext Result.failure(
-                IllegalStateException("Google OAuth web client ID is not yet linked in Firebase Console."),
-            )
-        }
+    suspend fun signInWithGoogle(activityContext: Context): Result<Unit> {
+        return withContext(Dispatchers.Main) {
+            val firebaseReady = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
+            if (!firebaseReady) {
+                return@withContext Result.failure(
+                    IllegalStateException("Cloud sync requires google-services.json in this build."),
+                )
+            }
+            val webClientId = resolveDefaultWebClientId()
+            if (webClientId.isBlank()) {
+                return@withContext Result.failure(
+                    IllegalStateException("Google OAuth web client ID is not yet linked in Firebase Console."),
+                )
+            }
 
-        runCatching {
-            val credentialManager = CredentialManager.create(activityContext)
-            val googleIdOption = GetGoogleIdOption.Builder()
-                .setFilterByAuthorizedAccounts(false)
-                .setServerClientId(webClientId)
-                .build()
-            val request = GetCredentialRequest.Builder().addCredentialOption(googleIdOption).build()
-            val result = credentialManager.getCredential(activityContext, request)
-            val googleCred = GoogleIdTokenCredential.createFrom(result.credential.data)
-            val firebaseCred = GoogleAuthProvider.getCredential(googleCred.idToken, null)
-            FirebaseAuth.getInstance().apply { setTenantId(BuildConfig.FIREBASE_TENANT_ID) }
-                .signInWithCredential(firebaseCred).await()
-            refreshAuthState()
-        }.onFailure { err ->
-            _state.update { it.copy(statusMessage = err.message ?: "Google Sign-In unavailable.") }
-        }.map { }
+            runCatching {
+                val credentialManager = CredentialManager.create(activityContext)
+                val googleIdOption = GetGoogleIdOption.Builder()
+                    .setFilterByAuthorizedAccounts(false)
+                    .setServerClientId(webClientId)
+                    .build()
+                val request = GetCredentialRequest.Builder().addCredentialOption(googleIdOption).build()
+                val result = credentialManager.getCredential(activityContext, request)
+                val googleCred = GoogleIdTokenCredential.createFrom(result.credential.data)
+                val firebaseCred = GoogleAuthProvider.getCredential(googleCred.idToken, null)
+                FirebaseAuth.getInstance().apply { setTenantId(BuildConfig.FIREBASE_TENANT_ID) }
+                    .signInWithCredential(firebaseCred).await()
+                refreshAuthState()
+            }.onFailure { err ->
+                _state.update { it.copy(statusMessage = err.message ?: "Google Sign-In unavailable.") }
+            }.map { }
+        }
     }
 
     fun signOut() {
@@ -115,35 +117,37 @@ class CloudSyncRepository(
         subRecipes: List<SubRecipe>,
         ingredients: List<VendorIngredient>,
         prefs: KitchenPreferences,
-    ): Result<Unit> = withContext(Dispatchers.IO) {
-        val firebaseReady = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
-        if (!firebaseReady) {
-            return@withContext Result.failure(IllegalStateException("Firebase not configured in this build."))
-        }
-        val auth = FirebaseAuth.getInstance().apply { setTenantId(BuildConfig.FIREBASE_TENANT_ID) }
-        val uid = auth.currentUser?.uid
-            ?: return@withContext Result.failure(IllegalStateException("Sign in with Google first to sync."))
+    ): Result<Unit> {
+        return withContext(Dispatchers.IO) {
+            val firebaseReady = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
+            if (!firebaseReady) {
+                return@withContext Result.failure(IllegalStateException("Firebase not configured in this build."))
+            }
+            val auth = FirebaseAuth.getInstance().apply { setTenantId(BuildConfig.FIREBASE_TENANT_ID) }
+            val uid = auth.currentUser?.uid
+                ?: return@withContext Result.failure(IllegalStateException("Sign in with Google first to sync."))
 
-        _state.update { it.copy(isSyncing = true, statusMessage = "Syncing kitchen catalog...") }
-        return@withContext runCatching {
-            val db = FirebaseFirestore.getInstance(FirebaseApp.getInstance(), BuildConfig.FIRESTORE_DATABASE_ID)
-            val userRoot = db.collection("users").document(uid)
-            val now = System.currentTimeMillis()
-            val payload = SyncCatalogPayload(dishes, subRecipes, ingredients, prefs, now)
-            uploadCatalog(userRoot, payload)
-            preferencesRepository.updateLastSyncEpochMs(now)
-            _state.update {
-                it.copy(
-                    isSyncing = false,
-                    lastSyncEpochMs = now,
-                    statusMessage = "Synced ${dishes.size} dishes & ${ingredients.size} ingredients.",
-                )
-            }
-        }.onFailure { err ->
-            _state.update {
-                it.copy(isSyncing = false, statusMessage = "Sync failed: ${err.message ?: "Offline"}")
-            }
-        }.map { }
+            _state.update { it.copy(isSyncing = true, statusMessage = "Syncing kitchen catalog...") }
+            runCatching {
+                val db = FirebaseFirestore.getInstance(FirebaseApp.getInstance(), BuildConfig.FIRESTORE_DATABASE_ID)
+                val userRoot = db.collection("users").document(uid)
+                val now = System.currentTimeMillis()
+                val payload = SyncCatalogPayload(dishes, subRecipes, ingredients, prefs, now)
+                uploadCatalog(userRoot, payload)
+                preferencesRepository.updateLastSyncEpochMs(now)
+                _state.update {
+                    it.copy(
+                        isSyncing = false,
+                        lastSyncEpochMs = now,
+                        statusMessage = "Synced ${dishes.size} dishes & ${ingredients.size} ingredients.",
+                    )
+                }
+            }.onFailure { err ->
+                _state.update {
+                    it.copy(isSyncing = false, statusMessage = "Sync failed: ${err.message ?: "Offline"}")
+                }
+            }.map { }
+        }
     }
 
     private data class SyncCatalogPayload(

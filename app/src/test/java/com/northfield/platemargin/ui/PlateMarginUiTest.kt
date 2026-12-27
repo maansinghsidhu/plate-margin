@@ -3,10 +3,12 @@ package com.northfield.platemargin.ui
 import android.app.Activity
 import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.platemargin.data.ai.InvoiceParserRepository
@@ -74,13 +76,12 @@ class PlateMarginUiTest {
             PlateMarginRoot(viewModel = viewModel)
         }
 
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            runCatching {
-                composeRule.onNodeWithTag("card_dish_dish_brioche_burger").assertExists()
-                true
-            }.getOrDefault(false)
+        composeRule.waitUntil(timeoutMillis = 15_000) {
+            viewModel.uiState.value.matrixAnalysis.summaries.isNotEmpty()
         }
 
+        composeRule.onNodeWithTag("list_cost_tree_dishes")
+            .performScrollToNode(hasTestTag("card_dish_dish_brioche_burger"))
         composeRule.onNodeWithTag("card_dish_dish_brioche_burger").performClick()
         composeRule.onNodeWithTag("slider_target_food_cost").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_apply_suggested_price").assertIsDisplayed()

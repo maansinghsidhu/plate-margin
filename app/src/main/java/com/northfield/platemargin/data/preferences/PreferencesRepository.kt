@@ -46,8 +46,10 @@ class PreferencesRepository(private val context: Context) {
         )
     }
 
-    suspend fun getSnapshot(): KitchenPreferences = withContext(Dispatchers.IO) {
-        preferencesFlow.first()
+    suspend fun getSnapshot(): KitchenPreferences {
+        return withContext(Dispatchers.IO) {
+            preferencesFlow.first()
+        }
     }
 
     suspend fun setUseDynamicColor(enabled: Boolean) {

@@ -39,77 +39,97 @@ class KitchenRepository(
     val priceHistoryFlow: Flow<List<PriceHistoryEntry>> =
         ingredientDao.observePriceHistory().map { rows -> rows.map { it.toDomain() } }
 
-    suspend fun ensureSeededIfFirstLaunch() = withContext(Dispatchers.IO) {
-        val prefs = preferencesRepository.getSnapshot()
-        val emptyCatalog = recipeDao.getAllDishes().isEmpty() && ingredientDao.getAllIngredients().isEmpty()
-        if (!prefs.hasSeededCatalog && emptyCatalog) {
+    suspend fun ensureSeededIfFirstLaunch() {
+        withContext(Dispatchers.IO) {
+            val prefs = preferencesRepository.getSnapshot()
+            val emptyCatalog = recipeDao.getAllDishes().isEmpty() && ingredientDao.getAllIngredients().isEmpty()
+            if (!prefs.hasSeededCatalog && emptyCatalog) {
+                VendorImportApplier.seedCatalog(ingredientDao, recipeDao, preferencesRepository)
+            }
+        }
+    }
+
+    suspend fun resetToSampleCatalog() {
+        withContext(Dispatchers.IO) {
+            recipeDao.clearDishes()
+            recipeDao.clearSubRecipes()
+            ingredientDao.clearIngredients()
+            ingredientDao.clearPriceHistory()
             VendorImportApplier.seedCatalog(ingredientDao, recipeDao, preferencesRepository)
         }
     }
 
-    suspend fun resetToSampleCatalog() = withContext(Dispatchers.IO) {
-        recipeDao.clearDishes()
-        recipeDao.clearSubRecipes()
-        ingredientDao.clearIngredients()
-        ingredientDao.clearPriceHistory()
-        VendorImportApplier.seedCatalog(ingredientDao, recipeDao, preferencesRepository)
-    }
-
-    suspend fun saveIngredient(ingredient: VendorIngredient) = withContext(Dispatchers.IO) {
-        val existing = ingredientDao.getAllIngredients().firstOrNull { it.id == ingredient.id }
-        val now = System.currentTimeMillis()
-        val updated = ingredient.copy(
-            lastPackPriceCents = existing?.packPriceCents ?: ingredient.lastPackPriceCents,
-            updatedAtEpochMs = now,
-        )
-        ingredientDao.upsertIngredients(listOf(IngredientEntity.fromDomain(updated)))
-        if (existing != null && existing.packPriceCents != ingredient.packPriceCents) {
-            ingredientDao.insertPriceHistory(
-                PriceHistoryEntity.fromDomain(
-                    PriceHistoryEntry(
-                        id = "ph_${UUID.randomUUID()}",
-                        ingredientId = ingredient.id,
-                        ingredientName = ingredient.name,
-                        vendorName = ingredient.vendorName,
-                        oldPriceCents = existing.packPriceCents,
-                        newPriceCents = ingredient.packPriceCents,
-                        recordedAtEpochMs = now,
-                        source = "Manual Edit",
-                    ),
-                ),
+    suspend fun saveIngredient(ingredient: VendorIngredient) {
+        withContext(Dispatchers.IO) {
+            val existing = ingredientDao.getAllIngredients().firstOrNull { it.id == ingredient.id }
+            val now = System.currentTimeMillis()
+            val updated = ingredient.copy(
+                lastPackPriceCents = existing?.packPriceCents ?: ingredient.lastPackPriceCents,
+                updatedAtEpochMs = now,
             )
+            ingredientDao.upsertIngredients(listOf(IngredientEntity.fromDomain(updated)))
+            if (existing != null && existing.packPriceCents != ingredient.packPriceCents) {
+                ingredientDao.insertPriceHistory(
+                    PriceHistoryEntity.fromDomain(
+                        PriceHistoryEntry(
+                            id = "ph_${UUID.randomUUID()}",
+                            ingredientId = ingredient.id,
+                            ingredientName = ingredient.name,
+                            vendorName = ingredient.vendorName,
+                            oldPriceCents = existing.packPriceCents,
+                            newPriceCents = ingredient.packPriceCents,
+                            recordedAtEpochMs = now,
+                            source = "Manual Edit",
+                        ),
+                    ),
+                )
+            }
         }
     }
 
-    suspend fun deleteIngredient(id: String) = withContext(Dispatchers.IO) {
-        ingredientDao.deleteIngredientById(id)
+    suspend fun deleteIngredient(id: String) {
+        withContext(Dispatchers.IO) {
+            ingredientDao.deleteIngredientById(id)
+        }
     }
 
-    suspend fun saveSubRecipe(subRecipe: SubRecipe) = withContext(Dispatchers.IO) {
-        recipeDao.upsertSubRecipes(listOf(SubRecipeEntity.fromDomain(subRecipe)))
+    suspend fun saveSubRecipe(subRecipe: SubRecipe) {
+        withContext(Dispatchers.IO) {
+            recipeDao.upsertSubRecipes(listOf(SubRecipeEntity.fromDomain(subRecipe)))
+        }
     }
 
-    suspend fun deleteSubRecipe(id: String) = withContext(Dispatchers.IO) {
-        recipeDao.deleteSubRecipeById(id)
+    suspend fun deleteSubRecipe(id: String) {
+        withContext(Dispatchers.IO) {
+            recipeDao.deleteSubRecipeById(id)
+        }
     }
 
-    suspend fun saveDish(dish: MenuDish) = withContext(Dispatchers.IO) {
-        recipeDao.upsertDishes(listOf(MenuDishEntity.fromDomain(dish)))
+    suspend fun saveDish(dish: MenuDish) {
+        withContext(Dispatchers.IO) {
+            recipeDao.upsertDishes(listOf(MenuDishEntity.fromDomain(dish)))
+        }
     }
 
-    suspend fun deleteDish(id: String) = withContext(Dispatchers.IO) {
-        recipeDao.deleteDishById(id)
+    suspend fun deleteDish(id: String) {
+        withContext(Dispatchers.IO) {
+            recipeDao.deleteDishById(id)
+        }
     }
 
-    suspend fun applyCsvVendorImport(rows: List<VendorPriceImportRow>): Int = withContext(Dispatchers.IO) {
-        VendorImportApplier.applyCsvRows(ingredientDao, rows)
+    suspend fun applyCsvVendorImport(rows: List<VendorPriceImportRow>): Int {
+        return withContext(Dispatchers.IO) {
+            VendorImportApplier.applyCsvRows(ingredientDao, rows)
+        }
     }
 
     suspend fun applyInvoiceLines(
         lines: List<ParsedInvoiceLine>,
         sourceLabel: String,
-    ): Int = withContext(Dispatchers.IO) {
-        VendorImportApplier.applyInvoiceLines(ingredientDao, lines, sourceLabel)
+    ): Int {
+        return withContext(Dispatchers.IO) {
+            VendorImportApplier.applyInvoiceLines(ingredientDao, lines, sourceLabel)
+        }
     }
 }
 

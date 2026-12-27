@@ -47,60 +47,64 @@ class InvoiceParserRepository(private val context: Context) {
     suspend fun parseInvoiceTextOrSample(
         rawInvoiceText: String,
         existingIngredients: List<VendorIngredient>,
-    ): ParsedInvoiceResult = withContext(Dispatchers.IO) {
-        val firebaseReady = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
-        if (firebaseReady && rawInvoiceText.isNotBlank()) {
-            val aiResult = runCatching {
-                val model = Firebase.ai.generativeModel(
-                    modelName = GEMINI_MODEL,
-                    generationConfig = generationConfig { responseMimeType = "application/json" },
-                )
-                val catalogHint = existingIngredients.joinToString(", ") {
-                    "${it.name} (${it.packSize} ${it.purchaseUnit.label} @ $${it.packPriceCents / 100.0})"
+    ): ParsedInvoiceResult {
+        return withContext(Dispatchers.IO) {
+            val firebaseReady = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
+            if (firebaseReady && rawInvoiceText.isNotBlank()) {
+                val aiResult = runCatching {
+                    val model = Firebase.ai.generativeModel(
+                        modelName = GEMINI_MODEL,
+                        generationConfig = generationConfig { responseMimeType = "application/json" },
+                    )
+                    val catalogHint = existingIngredients.joinToString(", ") {
+                        "${it.name} (${it.packSize} ${it.purchaseUnit.label} @ $${it.packPriceCents / 100.0})"
+                    }
+                    val response = model.generateContent(buildInvoicePrompt(rawInvoiceText, catalogHint))
+                    val text = response.text ?: error("Empty response from Gemini")
+                    decodeAndMatch(text, existingIngredients, isOfflineFallback = false)
                 }
-                val response = model.generateContent(buildInvoicePrompt(rawInvoiceText, catalogHint))
-                val text = response.text ?: error("Empty response from Gemini")
-                decodeAndMatch(text, existingIngredients, isOfflineFallback = false)
+                if (aiResult.isSuccess && aiResult.getOrThrow().lines.isNotEmpty()) {
+                    return@withContext aiResult.getOrThrow()
+                }
             }
-            if (aiResult.isSuccess && aiResult.getOrThrow().lines.isNotEmpty()) {
-                return@withContext aiResult.getOrThrow()
-            }
+            parseOfflineHeuristic(rawInvoiceText, existingIngredients)
         }
-        parseOfflineHeuristic(rawInvoiceText, existingIngredients)
     }
 
     suspend fun parseInvoiceBitmap(
         bitmap: Bitmap,
         existingIngredients: List<VendorIngredient>,
-    ): ParsedInvoiceResult = withContext(Dispatchers.IO) {
-        val firebaseReady = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
-        if (firebaseReady) {
-            val aiResult = runCatching {
-                val model = Firebase.ai.generativeModel(
-                    modelName = GEMINI_MODEL,
-                    generationConfig = generationConfig { responseMimeType = "application/json" },
-                )
-                val catalogHint = existingIngredients.joinToString(", ") {
-                    "${it.name} (${it.packSize} ${it.purchaseUnit.label})"
+    ): ParsedInvoiceResult {
+        return withContext(Dispatchers.IO) {
+            val firebaseReady = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
+            if (firebaseReady) {
+                val aiResult = runCatching {
+                    val model = Firebase.ai.generativeModel(
+                        modelName = GEMINI_MODEL,
+                        generationConfig = generationConfig { responseMimeType = "application/json" },
+                    )
+                    val catalogHint = existingIngredients.joinToString(", ") {
+                        "${it.name} (${it.packSize} ${it.purchaseUnit.label})"
+                    }
+                    val promptText = buildInvoicePrompt(
+                        "Extract all food/beverage line items from this invoice image.",
+                        catalogHint,
+                    )
+                    val response = model.generateContent(
+                        content {
+                            image(bitmap)
+                            text(promptText)
+                        },
+                    )
+                    val text = response.text ?: error("Empty multimodal response")
+                    decodeAndMatch(text, existingIngredients, isOfflineFallback = false)
                 }
-                val promptText = buildInvoicePrompt(
-                    "Extract all food/beverage line items from this invoice image.",
-                    catalogHint,
-                )
-                val response = model.generateContent(
-                    content {
-                        image(bitmap)
-                        text(promptText)
-                    },
-                )
-                val text = response.text ?: error("Empty multimodal response")
-                decodeAndMatch(text, existingIngredients, isOfflineFallback = false)
+                if (aiResult.isSuccess && aiResult.getOrThrow().lines.isNotEmpty()) {
+                    return@withContext aiResult.getOrThrow()
+                }
             }
-            if (aiResult.isSuccess && aiResult.getOrThrow().lines.isNotEmpty()) {
-                return@withContext aiResult.getOrThrow()
-            }
+            parseOfflineHeuristic("", existingIngredients)
         }
-        parseOfflineHeuristic("", existingIngredients)
     }
 
     fun parseOfflineHeuristic(
@@ -155,16 +159,21 @@ class InvoiceParserRepository(private val context: Context) {
         line: String,
         existingIngredients: List<VendorIngredient>,
     ): ParsedInvoiceLine? {
-        val priceMatch = PRICE_REGEX.find(line)
+        val priceMatch = CURRENCY_PRICE_REGEX.findAll(line).lastOrNull()
+            ?: TRAILING_PRICE_REGEX.find(line)
         val price = priceMatch?.groupValues?.getOrNull(1)?.toDoubleOrNull()
-        val namePart = if (priceMatch != null) {
-            line.substring(0, priceMatch.range.first).replace(",", " ").replace("-", " ").trim()
+        val rawName = if (priceMatch != null) {
+            line.substring(0, priceMatch.range.first)
+                .replace(PACK_SUFFIX_REGEX, " ")
+                .replace(",", " ")
+                .replace("-", " ")
+                .trim()
         } else {
             ""
         }
-        return if (price != null && namePart.isNotBlank()) {
+        return if (price != null && rawName.isNotBlank()) {
             val draft = ParsedInvoiceLine(
-                ingredientName = namePart,
+                ingredientName = rawName,
                 vendorName = "Invoice Import",
                 packSize = 1.0,
                 unit = "kg",
@@ -241,6 +250,11 @@ class InvoiceParserRepository(private val context: Context) {
 
     companion object {
         const val GEMINI_MODEL = "gemini-2.5-flash"
-        private val PRICE_REGEX = Regex("""\$?\s*(\d+(?:\.\d{1,2})?)""")
+        private val CURRENCY_PRICE_REGEX = Regex("""[\$£€]\s*(\d+(?:\.\d{1,2})?)""")
+        private val TRAILING_PRICE_REGEX = Regex("""(\d+(?:\.\d{1,2})?)\s*$""")
+        private val PACK_SUFFIX_REGEX = Regex(
+            """\b\d+(?:\.\d+)?\s*(?:kg|g|lb|oz|l|ml|case|ea)\b""",
+            RegexOption.IGNORE_CASE,
+        )
     }
 }

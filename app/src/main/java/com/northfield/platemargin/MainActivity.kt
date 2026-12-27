@@ -100,9 +100,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun readTextFromUri(uri: Uri): String? = runCatching {
-        contentResolver.openInputStream(uri)?.use { stream ->
-            stream.bufferedReader().readText()
-        }
-    }.getOrNull()
+    private fun readTextFromUri(uri: Uri): String? {
+        return runCatching {
+            contentResolver.openInputStream(uri)?.use { stream ->
+                stream.bufferedReader().readText()
+            }
+        }.getOrNull()
+    }
 }

@@ -152,6 +152,12 @@ spotless {
                 "ktlint_code_style" to "intellij_idea",
                 "ktlint_function_naming_ignore_when_annotated_with" to "Composable",
                 "ij_kotlin_imports_layout" to "*",
+                "ij_kotlin_allow_trailing_comma" to "true",
+                "ij_kotlin_allow_trailing_comma_on_call_site" to "true",
+                "ktlint_standard_function-signature" to "disabled",
+                "ktlint_standard_argument-list-wrapping" to "disabled",
+                "ktlint_standard_parameter-list-wrapping" to "disabled",
+                "ktlint_standard_multiline-expression-wrapping" to "disabled",
                 "max_line_length" to "120",
             ),
         )

@@ -16,25 +16,27 @@ object ExportHelper {
         mimeType: String,
         content: String,
         chooserTitle: String,
-    ): Result<Unit> = runCatching {
-        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val file = File(dir, fileName)
-        file.writeText(content, Charsets.UTF_8)
-        val uri: Uri = FileProvider.getUriForFile(
-            context,
-            "${context.packageName}.fileprovider",
-            file,
-        )
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = mimeType
-            putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, fileName)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    ): Result<Unit> {
+        return runCatching {
+            val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+            val file = File(dir, fileName)
+            file.writeText(content, Charsets.UTF_8)
+            val uri: Uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                file,
+            )
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = mimeType
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, fileName)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val chooser = Intent.createChooser(intent, chooserTitle).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(chooser)
         }
-        val chooser = Intent.createChooser(intent, chooserTitle).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(chooser)
     }
 
     fun shareBrandedPdfReport(
@@ -42,33 +44,35 @@ object ExportHelper {
         analysis: MenuMatrixAnalysis,
         currencySymbol: String,
         kitchenName: String,
-    ): Result<File> = runCatching {
-        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val pdfFile = File(dir, "platemargin-menu-engineering.pdf")
-        pdfFile.outputStream().use { out ->
-            CsvAndReportCodec.writeBrandedMenuReportPdf(
-                analysis = analysis,
-                currencySymbol = currencySymbol,
-                kitchenName = kitchenName,
-                outputStream = out,
+    ): Result<File> {
+        return runCatching {
+            val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+            val pdfFile = File(dir, "platemargin-menu-engineering.pdf")
+            pdfFile.outputStream().use { out ->
+                CsvAndReportCodec.writeBrandedMenuReportPdf(
+                    analysis = analysis,
+                    currencySymbol = currencySymbol,
+                    kitchenName = kitchenName,
+                    outputStream = out,
+                )
+            }
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                pdfFile,
             )
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/pdf"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, "PlateMargin Menu Engineering Report")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val chooser = Intent.createChooser(intent, "Share Branded PDF Report").apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(chooser)
+            pdfFile
         }
-        val uri = FileProvider.getUriForFile(
-            context,
-            "${context.packageName}.fileprovider",
-            pdfFile,
-        )
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "application/pdf"
-            putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, "PlateMargin Menu Engineering Report")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        val chooser = Intent.createChooser(intent, "Share Branded PDF Report").apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(chooser)
-        pdfFile
     }
 
     fun sharePrepTicket(
