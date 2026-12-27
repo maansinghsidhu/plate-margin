@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PlateMargin</string>
+    <string name="nav_cost_tree">Kostenbaum</string>
+    <string name="nav_matrix">Matrix</string>
+    <string name="nav_pantry">Vorrat</string>
+    <string name="nav_studio">Studio</string>
+    <string name="shortcut_new_dish_short">Neues Gericht</string>
+    <string name="shortcut_new_dish_long">Neue Kalkulation</string>
+    <string name="shortcut_import_csv_short">CSV Import</string>
+    <string name="shortcut_import_csv_long">Lieferanten-CSV laden</string>
+    <string name="shortcut_matrix_short">Menü-Matrix</string>
+    <string name="shortcut_matrix_long">4-Quadranten-Matrix</string>
+    <string name="action_add_dish">Gericht hinzufügen</string>
+    <string name="action_add_ingredient">Zutat hinzufügen</string>
+    <string name="action_add_subrecipe">Unterrezept hinzufügen</string>
+    <string name="action_import_invoice">Rechnungs-Scanner</string>
+    <string name="action_import_csv">Lieferanten-CSV laden</string>
+    <string name="action_export_csv">CSV exportieren</string>
+    <string name="action_export_pdf">Marken-PDF</string>
+    <string name="action_upgrade_pro">Auf Pro upgraden</string>
+    <string name="action_restore_purchases">Käufe wiederherstellen</string>
+    <string name="action_sync_now">Jetzt synchronisieren</string>
+    <string name="action_sign_in_google">Mit Google anmelden</string>
+    <string name="action_sign_out">Abmelden</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_back">Zurück</string>
+    <string name="label_plate_cost">Wareneinsatz</string>
+    <string name="label_menu_price">Kartenpreis</string>
+    <string name="label_food_cost_pct" formatted="false">Wareneinsatz %</string>
+    <string name="label_target_margin_pct" formatted="false">Ziel-Wareneinsatz %</string>
+    <string name="label_suggested_price">Preisvorschlag</string>
+    <string name="label_contribution_margin">Deckungsbeitrag</string>
+    <string name="label_yield_pct" formatted="false">EP-Ausbeute %</string>
+    <string name="label_q_factor" formatted="false">Q-Faktor %</string>
+    <string name="label_labor_overhead">Arbeit &amp; Gemeinkosten</string>
+    <string name="quadrant_star">Star</string>
+    <string name="quadrant_plowhorse">Renner</string>
+    <string name="quadrant_puzzle">Schläfer</string>
+    <string name="quadrant_dog">Verlierer</string>
+    <string name="paywall_title">PlateMargin Pro</string>
+    <string name="paywall_subtitle">Gemini 2.5 Flash Rechnungs-OCR, Catering-PDFs und Multi-Küchen-Sync freischalten.</string>
+    <string name="empty_dishes_title">Noch keine Gerichte</string>
+    <string name="empty_dishes_subtitle">Füge dein erstes Gericht hinzu, um den AP-zu-EP-Kostenbaum und die Zielmarge zu prüfen.</string>
+    <string name="privacy_policy_label">Datenschutz</string>
+</resources>

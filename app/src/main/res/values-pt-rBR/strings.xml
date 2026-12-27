@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PlateMargin</string>
+    <string name="nav_cost_tree">Árvore de Custos</string>
+    <string name="nav_matrix">Matriz</string>
+    <string name="nav_pantry">Despensa</string>
+    <string name="nav_studio">Estúdio</string>
+    <string name="shortcut_new_dish_short">Novo Prato</string>
+    <string name="shortcut_new_dish_long">Novo Ticket de Custo</string>
+    <string name="shortcut_import_csv_short">Importar CSV</string>
+    <string name="shortcut_import_csv_long">Importar Preços CSV</string>
+    <string name="shortcut_matrix_short">Matriz Menu</string>
+    <string name="shortcut_matrix_long">Abrir Matriz 4 Quadrantes</string>
+    <string name="action_add_dish">Adicionar Prato</string>
+    <string name="action_add_ingredient">Adicionar Ingrediente</string>
+    <string name="action_add_subrecipe">Adicionar Sub-Receita</string>
+    <string name="action_import_invoice">Leitor de Notas</string>
+    <string name="action_import_csv">Importar CSV Fornecedor</string>
+    <string name="action_export_csv">Exportar CSV</string>
+    <string name="action_export_pdf">PDF Personalizado</string>
+    <string name="action_upgrade_pro">Assinar Pro</string>
+    <string name="action_restore_purchases">Restaurar Compras</string>
+    <string name="action_sync_now">Sincronizar Agora</string>
+    <string name="action_sign_in_google">Entrar com Google</string>
+    <string name="action_sign_out">Sair</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_back">Voltar</string>
+    <string name="label_plate_cost">Custo do Prato</string>
+    <string name="label_menu_price">Preço do Cardápio</string>
+    <string name="label_food_cost_pct" formatted="false">% Custo de Alimentos</string>
+    <string name="label_target_margin_pct" formatted="false">% Custo Alvo</string>
+    <string name="label_suggested_price">Preço Sugerido</string>
+    <string name="label_contribution_margin">Margem de Contribuição</string>
+    <string name="label_yield_pct" formatted="false">% Rendimento EP</string>
+    <string name="label_q_factor" formatted="false">% Fator Q</string>
+    <string name="label_labor_overhead">Mão de Obra e Custos</string>
+    <string name="quadrant_star">Estrela</string>
+    <string name="quadrant_plowhorse">Burro de Carga</string>
+    <string name="quadrant_puzzle">Quebra-Cabeça</string>
+    <string name="quadrant_dog">Abacaxi</string>
+    <string name="paywall_title">PlateMargin Pro</string>
+    <string name="paywall_subtitle">Desbloqueie OCR de notas com Gemini 2.5 Flash, PDFs de buffet e sincronização na nuvem.</string>
+    <string name="empty_dishes_title">Nenhum prato calculado</string>
+    <string name="empty_dishes_subtitle">Adicione seu primeiro prato para ver a árvore de custos AP para EP e margem alvo.</string>
+    <string name="privacy_policy_label">Política de Privacidade</string>
+</resources>

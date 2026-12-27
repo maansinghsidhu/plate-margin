@@ -1,0 +1,1 @@
+Lanzamiento inicial v1.0.0 de PlateMargin: motor de merma AP a EP, matriz de menú de 4 cuadrantes, importación CSV y OCR de facturas Pro.

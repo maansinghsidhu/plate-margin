@@ -1,0 +1,1 @@
+PlateMargin v1.0.0 출시! AP-EP 수율 원가 엔진, 4사분면 메뉴 매트릭스, CSV 가져오기 및 Pro 명세서 OCR 지원.

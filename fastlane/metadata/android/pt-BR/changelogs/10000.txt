@@ -1,0 +1,1 @@
+Versão inicial v1.0.0 do PlateMargin! Motor de rendimento AP para EP, matriz de cardápio 4 quadrantes, CSV e OCR de notas Pro.

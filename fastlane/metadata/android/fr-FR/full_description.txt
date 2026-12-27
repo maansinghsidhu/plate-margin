@@ -1,0 +1,18 @@
+PlateMargin est un calculateur hors ligne de coût matière et d'ingénierie de menu conçu pour les chefs, bistrots, boulangeries et traiteurs.
+
+Calculez le coût net comestible (EP) à partir des achats bruts (AP), imbriquez vos sous-recettes et optimisez vos marges sans abonnement SaaS coûteux ni création de compte obligatoire.
+
+FONCTIONS GRATUITES :
+- Moteur de Rendement AP vers EP : Convertissez vos achats (kg, g, lb, oz, L, mL, caisse, pce) en coût réel à l'assiette selon les pertes de parage et de cuisson.
+- Arbre Récursif de Sous-Recettes : Intégrez fonds, sauces et pâtes dans vos plats avec facteur Q et charges de main-d'œuvre.
+- Matrice d'Ingénierie de Menu : Graphique interactif Kasavana-Smith (Popularité vs Marge Brute) classant Vedettes, Vaches à Lait, Énigmes et Poids Morts.
+- Simulateur de Ratio Cible : Ajustez votre % coût matière cible pour obtenir le prix de vente conseillé.
+- Import / Export CSV : Mettez à jour les tarifs fournisseurs via le partage Android ou exportez vos fiches.
+
+PLATEMARGIN PRO (OPTIONNEL) :
+- OCR Factures Gemini 2.5 Flash : Extrayez lignes, conditionnements et alertes de hausse depuis une photo ou un texte.
+- Exports PDF Personnalisés : Créez des fiches techniques et devis traiteur soignés.
+- Synchro Cloud Multi-Cuisines : Sauvegarde optionnelle via Google et Cloud Firestore.
+
+CONFIDENTIALITÉ & HORS LIGNE :
+Les calculs fonctionnent 100 % hors ligne, sans publicité et sans permissions intrusives.

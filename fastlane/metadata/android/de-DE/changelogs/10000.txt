@@ -1,0 +1,1 @@
+Erste Version v1.0.0 von PlateMargin! AP-zu-EP-Ausbeute, 4-Quadranten-Menü-Matrix, CSV-Import und Pro Rechnungs-OCR.

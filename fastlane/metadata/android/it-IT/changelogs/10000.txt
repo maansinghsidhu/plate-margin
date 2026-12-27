@@ -1,0 +1,1 @@
+Prima versione v1.0.0 di PlateMargin! Motore resa AP-EP, matrice menu a 4 quadranti, import CSV e OCR fatture Pro.

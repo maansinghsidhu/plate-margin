@@ -1,0 +1,1 @@
+Initial v1.0.0 release of PlateMargin! Recursive AP-to-EP yield engine, 4-quadrant menu matrix, CSV import, and optional Pro invoice OCR & cloud sync.

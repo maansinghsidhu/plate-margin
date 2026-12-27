@@ -1,0 +1,18 @@
+PlateMargin adalah aplikasi kalkulator HPP resep dan rekayasa menu offline-first untuk koki, restoran, toko roti, dan katering.
+
+Konversi kemasan beli (AP) menjadi biaya porsi bersih (EP), susun pohon biaya sub-resep bertingkat, dan optimalkan profitabilitas menu tanpa biaya langganan mahal atau wajib daftar akun.
+
+FITUR INTI GRATIS:
+- Mesin Rendemen AP-ke-EP: Konversi satuan grosir (kg, g, lb, oz, L, mL, dus, pcs) dengan persentase susut kupas dan masak.
+- Pohon Biaya Sub-Resep Rekursif: Gabungkan kaldu, saus, dan adonan ke menu utama lengkap dengan Faktor-Q dan biaya tenaga kerja.
+- Matriks Rekayasa Menu 4 Kuadran: Grafik Kasavana-Smith interaktif (Popularitas vs Margin Kontribusi) untuk kategori Bintang, Pekerja Keras, Teka-Teki, dan Kurang Laku.
+- Slider Target Margin Langsung: Sesuaikan target % food cost untuk melihat rekomendasi harga jual seketika.
+- Impor & Ekspor CSV Pemasok: Perbarui harga bahan langsung lewat Android Share Sheet.
+
+PLATEMARGIN PRO (OPSIONAL):
+- OCR Faktur Gemini 2.5 Flash: Ekstrak item, kemasan, dan peringatan kenaikan harga dari foto atau teks faktur.
+- Laporan PDF Bermerek: Ekspor kartu biaya dapur dan penawaran katering rapi.
+- Sinkronisasi Cloud Multi-Dapur: Login Google opsional dan cadangan Cloud Firestore.
+
+PRIVASI & OFFLINE:
+Seluruh alat hitung utama berjalan 100% offline tanpa iklan dan tanpa izin sensitif.

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PlateMargin</string>
+    <string name="nav_cost_tree">Maliyet Ağacı</string>
+    <string name="nav_matrix">Matris</string>
+    <string name="nav_pantry">Kiler</string>
+    <string name="nav_studio">Stüdyo</string>
+    <string name="shortcut_new_dish_short">Yeni Yemek</string>
+    <string name="shortcut_new_dish_long">Yeni Tabak Maliyeti</string>
+    <string name="shortcut_import_csv_short">CSV İçe Aktar</string>
+    <string name="shortcut_import_csv_long">Tedarikçi Fiyat CSV</string>
+    <string name="shortcut_matrix_short">Menü Matrisi</string>
+    <string name="shortcut_matrix_long">4 Kadran Matrisi Aç</string>
+    <string name="action_add_dish">Yemek Ekle</string>
+    <string name="action_add_ingredient">Malzeme Ekle</string>
+    <string name="action_add_subrecipe">Alt Reçete Ekle</string>
+    <string name="action_import_invoice">Fatura Okuyucu</string>
+    <string name="action_import_csv">Tedarikçi CSV Al</string>
+    <string name="action_export_csv">CSV Dışa Aktar</string>
+    <string name="action_export_pdf">Markalı PDF</string>
+    <string name="action_upgrade_pro">Pro\'ya Yükselt</string>
+    <string name="action_restore_purchases">Satın Alımları Geri Yükle</string>
+    <string name="action_sync_now">Şimdi Eşitle</string>
+    <string name="action_sign_in_google">Google ile Giriş Yap</string>
+    <string name="action_sign_out">Çıkış Yap</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_back">Geri</string>
+    <string name="label_plate_cost">Tabak Maliyeti</string>
+    <string name="label_menu_price">Menü Fiyatı</string>
+    <string name="label_food_cost_pct" formatted="false">Gıda Maliyeti %</string>
+    <string name="label_target_margin_pct" formatted="false">Hedef Maliyet %</string>
+    <string name="label_suggested_price">Önerilen Fiyat</string>
+    <string name="label_contribution_margin">Katkı Payı</string>
+    <string name="label_yield_pct" formatted="false">EP Verimi %</string>
+    <string name="label_q_factor" formatted="false">Q-Faktörü %</string>
+    <string name="label_labor_overhead">İşçilik ve Genel Gider</string>
+    <string name="quadrant_star">Yıldız</string>
+    <string name="quadrant_plowhorse">Yük Beygiri</string>
+    <string name="quadrant_puzzle">Bulmaca</string>
+    <string name="quadrant_dog">Zayıf</string>
+    <string name="paywall_title">PlateMargin Pro</string>
+    <string name="paywall_subtitle">Gemini 2.5 Flash fatura OCR, markalı ikram PDF\'leri ve çoklu mutfak bulut eşitlemeyi açın.</string>
+    <string name="empty_dishes_title">Henüz yemek maliyeti yok</string>
+    <string name="empty_dishes_subtitle">AP-EP maliyet ağacını ve hedef kâr marjını görmek için ilk yemeğinizi ekleyin.</string>
+    <string name="privacy_policy_label">Gizlilik Politikası</string>
+</resources>

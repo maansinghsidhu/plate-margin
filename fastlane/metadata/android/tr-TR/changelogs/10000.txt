@@ -1,0 +1,1 @@
+PlateMargin v1.0.0 ilk sürümü! AP-EP verim motoru, 4 kadranlı menü matrisi, CSV içe aktarma ve Pro fatura OCR.

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PlateMargin</string>
+    <string name="nav_cost_tree">Pohon Biaya</string>
+    <string name="nav_matrix">Matriks</string>
+    <string name="nav_pantry">Gudang</string>
+    <string name="nav_studio">Studio</string>
+    <string name="shortcut_new_dish_short">Menu Baru</string>
+    <string name="shortcut_new_dish_long">Tiket Biaya Menu Baru</string>
+    <string name="shortcut_import_csv_short">Impor CSV</string>
+    <string name="shortcut_import_csv_long">Impor CSV Harga Pemasok</string>
+    <string name="shortcut_matrix_short">Matriks Menu</string>
+    <string name="shortcut_matrix_long">Buka Matriks 4 Kuadran</string>
+    <string name="action_add_dish">Tambah Menu</string>
+    <string name="action_add_ingredient">Tambah Bahan</string>
+    <string name="action_add_subrecipe">Tambah Sub-Resep</string>
+    <string name="action_import_invoice">Pemindai Faktur</string>
+    <string name="action_import_csv">Impor CSV Pemasok</string>
+    <string name="action_export_csv">Ekspor CSV</string>
+    <string name="action_export_pdf">PDF Bermerek</string>
+    <string name="action_upgrade_pro">Upgrade ke Pro</string>
+    <string name="action_restore_purchases">Pulihkan Pembelian</string>
+    <string name="action_sync_now">Sinkronkan Sekarang</string>
+    <string name="action_sign_in_google">Masuk dengan Google</string>
+    <string name="action_sign_out">Keluar</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_back">Kembali</string>
+    <string name="label_plate_cost">Biaya Porsi</string>
+    <string name="label_menu_price">Harga Menu</string>
+    <string name="label_food_cost_pct" formatted="false">Biaya Bahan %</string>
+    <string name="label_target_margin_pct" formatted="false">Target Biaya Bahan %</string>
+    <string name="label_suggested_price">Harga Saran</string>
+    <string name="label_contribution_margin">Margin Kontribusi</string>
+    <string name="label_yield_pct" formatted="false">Hasil Bersih EP %</string>
+    <string name="label_q_factor" formatted="false">Faktor-Q %</string>
+    <string name="label_labor_overhead">Tenaga Kerja &amp; Overhead</string>
+    <string name="quadrant_star">Bintang</string>
+    <string name="quadrant_plowhorse">Pekerja Keras</string>
+    <string name="quadrant_puzzle">Teka-Teki</string>
+    <string name="quadrant_dog">Kurang Laku</string>
+    <string name="paywall_title">PlateMargin Pro</string>
+    <string name="paywall_subtitle">Buka OCR faktur Gemini 2.5 Flash, PDF katering bermerek, dan sinkronisasi cloud multi-dapur.</string>
+    <string name="empty_dishes_title">Belum ada menu dihitung</string>
+    <string name="empty_dishes_subtitle">Tambahkan menu pertama untuk melihat pohon biaya AP-ke-EP dan target margin.</string>
+    <string name="privacy_policy_label">Kebijakan Privasi</string>
+</resources>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PlateMargin</string>
+    <string name="nav_cost_tree">लागत ट्री</string>
+    <string name="nav_matrix">मैट्रिक्स</string>
+    <string name="nav_pantry">पैंट्री</string>
+    <string name="nav_studio">स्टूडियो</string>
+    <string name="shortcut_new_dish_short">नई डिश</string>
+    <string name="shortcut_new_dish_long">नया डिश लागत टिकट</string>
+    <string name="shortcut_import_csv_short">CSV आयात</string>
+    <string name="shortcut_import_csv_long">विक्रेता मूल्य CSV लाएं</string>
+    <string name="shortcut_matrix_short">मेनू मैट्रिक्स</string>
+    <string name="shortcut_matrix_long">4-चतुर्थांश मैट्रिक्स खोलें</string>
+    <string name="action_add_dish">डिश जोड़ें</string>
+    <string name="action_add_ingredient">सामग्री जोड़ें</string>
+    <string name="action_add_subrecipe">सब-रेसिपी जोड़ें</string>
+    <string name="action_import_invoice">इनवॉइस पार्सर</string>
+    <string name="action_import_csv">विक्रेता CSV आयात करें</string>
+    <string name="action_export_csv">CSV निर्यात करें</string>
+    <string name="action_export_pdf">ब्रांडेड PDF</string>
+    <string name="action_upgrade_pro">Pro में अपग्रेड करें</string>
+    <string name="action_restore_purchases">खरीदारी पुनर्स्थापित करें</string>
+    <string name="action_sync_now">अभी सिंक करें</string>
+    <string name="action_sign_in_google">Google से साइन इन करें</string>
+    <string name="action_sign_out">साइन आउट</string>
+    <string name="action_save">सहेजें</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_delete">हटाएं</string>
+    <string name="action_back">वापस</string>
+    <string name="label_plate_cost">प्लेट लागत</string>
+    <string name="label_menu_price">मेनू मूल्य</string>
+    <string name="label_food_cost_pct" formatted="false">खाद्य लागत %</string>
+    <string name="label_target_margin_pct" formatted="false">लक्ष्य खाद्य लागत %</string>
+    <string name="label_suggested_price">सुझाया गया मूल्य</string>
+    <string name="label_contribution_margin">योगदान मार्जिन</string>
+    <string name="label_yield_pct" formatted="false">EP उपज %</string>
+    <string name="label_q_factor" formatted="false">Q-फ़ैक्टर %</string>
+    <string name="label_labor_overhead">श्रम और ऊपरी खर्च</string>
+    <string name="quadrant_star">स्टार</string>
+    <string name="quadrant_plowhorse">प्लाउहॉर्स</string>
+    <string name="quadrant_puzzle">पज़ल</string>
+    <string name="quadrant_dog">डॉग</string>
+    <string name="paywall_title">PlateMargin Pro</string>
+    <string name="paywall_subtitle">Gemini 2.5 Flash इनवॉइस OCR, ब्रांडेड केटरिंग PDF और मल्टी-किचन क्लाउड सिंक अनलॉक करें।</string>
+    <string name="empty_dishes_title">अभी कोई डिश नहीं जोड़ी गई</string>
+    <string name="empty_dishes_subtitle">AP-से-EP लागत ट्री और लक्ष्य मार्जिन देखने के लिए अपनी पहली डिश जोड़ें।</string>
+    <string name="privacy_policy_label">गोपनीयता नीति</string>
+</resources>

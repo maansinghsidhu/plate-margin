@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PlateMargin</string>
+    <string name="nav_cost_tree">原価ツリー</string>
+    <string name="nav_matrix">マトリクス</string>
+    <string name="nav_pantry">食材庫</string>
+    <string name="nav_studio">スタジオ</string>
+    <string name="shortcut_new_dish_short">新規料理</string>
+    <string name="shortcut_new_dish_long">新規料理の原価表</string>
+    <string name="shortcut_import_csv_short">CSV取込</string>
+    <string name="shortcut_import_csv_long">仕入単価CSVを取込</string>
+    <string name="shortcut_matrix_short">メニュー分析</string>
+    <string name="shortcut_matrix_long">4象限マトリクスを開く</string>
+    <string name="action_add_dish">料理を追加</string>
+    <string name="action_add_ingredient">食材を追加</string>
+    <string name="action_add_subrecipe">仕込みレシピ追加</string>
+    <string name="action_import_invoice">請求書OCR</string>
+    <string name="action_import_csv">仕入CSVを取込</string>
+    <string name="action_export_csv">CSV出力</string>
+    <string name="action_export_pdf">ブランドPDF</string>
+    <string name="action_upgrade_pro">Proにアップグレード</string>
+    <string name="action_restore_purchases">購入を復元</string>
+    <string name="action_sync_now">今すぐ同期</string>
+    <string name="action_sign_in_google">Googleでログイン</string>
+    <string name="action_sign_out">ログアウト</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_delete">削除</string>
+    <string name="action_back">戻る</string>
+    <string name="label_plate_cost">一皿原価</string>
+    <string name="label_menu_price">提供価格</string>
+    <string name="label_food_cost_pct" formatted="false">原価率 %</string>
+    <string name="label_target_margin_pct" formatted="false">目標原価率 %</string>
+    <string name="label_suggested_price">推奨価格</string>
+    <string name="label_contribution_margin">限界利益</string>
+    <string name="label_yield_pct" formatted="false">歩留まり EP %</string>
+    <string name="label_q_factor" formatted="false">Qファクター %</string>
+    <string name="label_labor_overhead">人件費・諸経費</string>
+    <string name="quadrant_star">花形</string>
+    <string name="quadrant_plowhorse">主力</string>
+    <string name="quadrant_puzzle">問題児</string>
+    <string name="quadrant_dog">負け犬</string>
+    <string name="paywall_title">PlateMargin Pro</string>
+    <string name="paywall_subtitle">Gemini 2.5 Flash請求書OCR、ケータリングPDF出力、複数店舗同期を解除。</string>
+    <string name="empty_dishes_title">原価登録された料理はありません</string>
+    <string name="empty_dishes_subtitle">最初の料理を追加してAP-EP原価ツリーと目標粗利を確認しましょう。</string>
+    <string name="privacy_policy_label">プライバシーポリシー</string>
+</resources>
