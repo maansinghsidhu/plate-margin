@@ -43,7 +43,7 @@ class KitchenRepository(
         val prefs = preferencesRepository.getSnapshot()
         val emptyCatalog = recipeDao.getAllDishes().isEmpty() && ingredientDao.getAllIngredients().isEmpty()
         if (!prefs.hasSeededCatalog && emptyCatalog) {
-            seedCatalog()
+            VendorImportApplier.seedCatalog(ingredientDao, recipeDao, preferencesRepository)
         }
     }
 
@@ -52,7 +52,7 @@ class KitchenRepository(
         recipeDao.clearSubRecipes()
         ingredientDao.clearIngredients()
         ingredientDao.clearPriceHistory()
-        seedCatalog()
+        VendorImportApplier.seedCatalog(ingredientDao, recipeDao, preferencesRepository)
     }
 
     suspend fun saveIngredient(ingredient: VendorIngredient) = withContext(Dispatchers.IO) {
@@ -111,8 +111,14 @@ class KitchenRepository(
     ): Int = withContext(Dispatchers.IO) {
         VendorImportApplier.applyInvoiceLines(ingredientDao, lines, sourceLabel)
     }
+}
 
-    private suspend fun seedCatalog() {
+private object VendorImportApplier {
+    suspend fun seedCatalog(
+        ingredientDao: IngredientDao,
+        recipeDao: RecipeDao,
+        preferencesRepository: PreferencesRepository,
+    ) {
         ingredientDao.upsertIngredients(SeedKitchenCatalog.ingredients.map { IngredientEntity.fromDomain(it) })
         recipeDao.upsertSubRecipes(SeedKitchenCatalog.subRecipes.map { SubRecipeEntity.fromDomain(it) })
         recipeDao.upsertDishes(SeedKitchenCatalog.dishes.map { MenuDishEntity.fromDomain(it) })
@@ -121,9 +127,7 @@ class KitchenRepository(
         }
         preferencesRepository.markCatalogSeeded(true)
     }
-}
 
-private object VendorImportApplier {
     suspend fun applyCsvRows(
         ingredientDao: IngredientDao,
         rows: List<VendorPriceImportRow>,
@@ -144,15 +148,19 @@ private object VendorImportApplier {
                     updatedAtEpochMs = now,
                 )
                 if (match.packPriceCents != row.packPriceCents) {
-                    recordHistory(
-                        dao = ingredientDao,
-                        ingredientId = match.id,
-                        name = match.name,
-                        vendor = row.vendorName,
-                        oldCents = match.packPriceCents,
-                        newCents = row.packPriceCents,
-                        now = now,
-                        source = "CSV Import",
+                    ingredientDao.insertPriceHistory(
+                        PriceHistoryEntity.fromDomain(
+                            PriceHistoryEntry(
+                                id = "ph_${UUID.randomUUID()}",
+                                ingredientId = match.id,
+                                ingredientName = match.name,
+                                vendorName = row.vendorName,
+                                oldPriceCents = match.packPriceCents,
+                                newPriceCents = row.packPriceCents,
+                                recordedAtEpochMs = now,
+                                source = "CSV Import",
+                            ),
+                        ),
                     )
                 }
             } else {
@@ -194,15 +202,19 @@ private object VendorImportApplier {
                     updatedAtEpochMs = now,
                 )
                 if (match.packPriceCents != newCents) {
-                    recordHistory(
-                        dao = ingredientDao,
-                        ingredientId = match.id,
-                        name = match.name,
-                        vendor = line.vendorName,
-                        oldCents = match.packPriceCents,
-                        newCents = newCents,
-                        now = now,
-                        source = sourceLabel,
+                    ingredientDao.insertPriceHistory(
+                        PriceHistoryEntity.fromDomain(
+                            PriceHistoryEntry(
+                                id = "ph_${UUID.randomUUID()}",
+                                ingredientId = match.id,
+                                ingredientName = match.name,
+                                vendorName = line.vendorName,
+                                oldPriceCents = match.packPriceCents,
+                                newPriceCents = newCents,
+                                recordedAtEpochMs = now,
+                                source = sourceLabel,
+                            ),
+                        ),
                     )
                 }
             } else {
@@ -225,31 +237,5 @@ private object VendorImportApplier {
         }
         ingredientDao.upsertIngredients(toUpsert)
         return toUpsert.size
-    }
-
-    private suspend fun recordHistory(
-        dao: IngredientDao,
-        ingredientId: String,
-        name: String,
-        vendor: String,
-        oldCents: Long,
-        newCents: Long,
-        now: Long,
-        source: String,
-    ) {
-        dao.insertPriceHistory(
-            PriceHistoryEntity.fromDomain(
-                PriceHistoryEntry(
-                    id = "ph_${UUID.randomUUID()}",
-                    ingredientId = ingredientId,
-                    ingredientName = name,
-                    vendorName = vendor,
-                    oldPriceCents = oldCents,
-                    newPriceCents = newCents,
-                    recordedAtEpochMs = now,
-                    source = source,
-                ),
-            ),
-        )
     }
 }

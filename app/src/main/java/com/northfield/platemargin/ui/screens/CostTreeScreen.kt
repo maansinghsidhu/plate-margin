@@ -435,11 +435,7 @@ private fun NewDishDialog(
             Button(
                 onClick = {
                     val dish = buildNewDish(
-                        name = name,
-                        category = category,
-                        priceText = priceText,
-                        weeklySoldText = weeklySoldText,
-                        qtyText = qtyText,
+                        draft = NewDishDraft(name, category, priceText, weeklySoldText, qtyText),
                         defaultIng = defaultIng,
                         defaultSub = defaultSub,
                         defaultTargetFoodCost = defaultTargetFoodCost,
@@ -511,20 +507,24 @@ private fun NewDishFields(
     }
 }
 
+private data class NewDishDraft(
+    val name: String,
+    val category: String,
+    val priceText: String,
+    val weeklySoldText: String,
+    val qtyText: String,
+)
+
 private fun buildNewDish(
-    name: String,
-    category: String,
-    priceText: String,
-    weeklySoldText: String,
-    qtyText: String,
+    draft: NewDishDraft,
     defaultIng: VendorIngredient?,
     defaultSub: SubRecipe?,
     defaultTargetFoodCost: Double,
     defaultQFactor: Double,
 ): MenuDish {
-    val priceCents = ((priceText.toDoubleOrNull() ?: 20.0) * 100.0).roundToLong().coerceAtLeast(100L)
-    val sold = (weeklySoldText.toIntOrNull() ?: 40).coerceAtLeast(1)
-    val qty = (qtyText.toDoubleOrNull() ?: 150.0).coerceAtLeast(1.0)
+    val priceCents = ((draft.priceText.toDoubleOrNull() ?: 20.0) * 100.0).roundToLong().coerceAtLeast(100L)
+    val sold = (draft.weeklySoldText.toIntOrNull() ?: 40).coerceAtLeast(1)
+    val qty = (draft.qtyText.toDoubleOrNull() ?: 150.0).coerceAtLeast(1.0)
     val comps = buildList {
         if (defaultIng != null) {
             add(
@@ -551,8 +551,8 @@ private fun buildNewDish(
     }
     return MenuDish(
         id = "dish_${UUID.randomUUID().toString().take(8)}",
-        name = name.trim().ifBlank { "Chef Special" },
-        menuCategory = category.trim().ifBlank { "Mains" },
+        name = draft.name.trim().ifBlank { "Chef Special" },
+        menuCategory = draft.category.trim().ifBlank { "Mains" },
         menuPriceCents = priceCents,
         targetFoodCostPercent = defaultTargetFoodCost,
         weeklyUnitsSold = sold,

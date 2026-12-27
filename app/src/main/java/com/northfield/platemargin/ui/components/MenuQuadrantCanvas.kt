@@ -62,6 +62,12 @@ private data class MatrixPalette(
     val onSurface: Color,
 )
 
+private data class MatrixRenderConfig(
+    val palette: MatrixPalette,
+    val textMeasurer: TextMeasurer,
+    val labelStyle: TextStyle,
+)
+
 private data class PlotGeometry(
     val left: Float,
     val top: Float,
@@ -89,6 +95,7 @@ fun MenuQuadrantCanvas(
         onSurface = MaterialTheme.colorScheme.onSurface,
     )
     val labelStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)
+    val renderConfig = MatrixRenderConfig(palette, textMeasurer, labelStyle)
     val bubbles = remember(analysis, canvasSize) { computeBubbles(analysis, canvasSize) }
 
     Column(
@@ -124,7 +131,7 @@ fun MenuQuadrantCanvas(
                         }
                     },
             ) {
-                drawMatrixPlot(analysis, bubbles, selectedDishId, palette, textMeasurer, labelStyle)
+                drawMatrixPlot(analysis, bubbles, selectedDishId, renderConfig)
             }
         }
     }
@@ -153,9 +160,7 @@ private fun DrawScope.drawMatrixPlot(
     analysis: MenuMatrixAnalysis,
     bubbles: List<ScatterBubble>,
     selectedDishId: String?,
-    palette: MatrixPalette,
-    textMeasurer: TextMeasurer,
-    labelStyle: TextStyle,
+    config: MatrixRenderConfig,
 ) {
     val padding = 24f
     val plotLeft = padding
@@ -166,6 +171,7 @@ private fun DrawScope.drawMatrixPlot(
     val plotHeight = max(1f, plotBottom - plotTop)
     val (cutX, cutY) = computeCutoffCoordinates(analysis, plotLeft, plotTop, plotWidth, plotHeight)
     val geo = PlotGeometry(plotLeft, plotTop, plotRight, plotBottom, cutX, cutY)
+    val palette = config.palette
 
     drawQuadrantZones(geo, palette)
 
@@ -179,7 +185,7 @@ private fun DrawScope.drawMatrixPlot(
         style = Stroke(1.5f),
     )
 
-    drawQuadrantHeaders(geo, palette.onSurface, textMeasurer, labelStyle)
+    drawQuadrantHeaders(geo, palette.onSurface, config.textMeasurer, config.labelStyle)
     drawBubbles(bubbles, selectedDishId, palette)
 }
 

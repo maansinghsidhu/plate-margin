@@ -120,31 +120,44 @@ fun IngredientEditDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val pack = (packSizeText.toDoubleOrNull() ?: 1.0).coerceAtLeast(0.01)
-                    val priceCents = ((priceText.toDoubleOrNull() ?: 10.0) * 100.0).roundToLong().coerceAtLeast(1L)
-                    val yieldPct = (yieldText.toDoubleOrNull() ?: 90.0).coerceIn(1.0, 100.0)
-                    onSave(
-                        VendorIngredient(
-                            id = initial?.id ?: "ing_${UUID.randomUUID().toString().take(8)}",
-                            name = name.trim().ifBlank { "New Ingredient" },
-                            category = initial?.category ?: "Pantry",
-                            vendorName = vendor.trim().ifBlank { "Distributor" },
-                            packSize = pack,
-                            purchaseUnit = selectedUnit,
-                            packPriceCents = priceCents,
-                            yieldPercent = yieldPct,
-                            lastPackPriceCents = initial?.lastPackPriceCents,
-                        ),
-                    )
+                    val draft = IngredientDraft(name, vendor, packSizeText, selectedUnit, priceText, yieldText)
+                    onSave(buildEditedIngredient(initial, draft))
                 },
                 modifier = Modifier.testTag("btn_save_ingredient"),
             ) {
                 Text(stringResource(R.string.action_save))
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+private data class IngredientDraft(
+    val name: String,
+    val vendor: String,
+    val packSizeText: String,
+    val selectedUnit: PurchaseUnit,
+    val priceText: String,
+    val yieldText: String,
+)
+
+private fun buildEditedIngredient(
+    initial: VendorIngredient?,
+    draft: IngredientDraft,
+): VendorIngredient {
+    val pack = (draft.packSizeText.toDoubleOrNull() ?: 1.0).coerceAtLeast(0.01)
+    val priceCents = ((draft.priceText.toDoubleOrNull() ?: 10.0) * 100.0).roundToLong().coerceAtLeast(1L)
+    val yieldPct = (draft.yieldText.toDoubleOrNull() ?: 90.0).coerceIn(1.0, 100.0)
+    return VendorIngredient(
+        id = initial?.id ?: "ing_${UUID.randomUUID().toString().take(8)}",
+        name = draft.name.trim().ifBlank { "New Ingredient" },
+        category = initial?.category ?: "Pantry",
+        vendorName = draft.vendor.trim().ifBlank { "Distributor" },
+        packSize = pack,
+        purchaseUnit = draft.selectedUnit,
+        packPriceCents = priceCents,
+        yieldPercent = yieldPct,
+        lastPackPriceCents = initial?.lastPackPriceCents,
     )
 }
 

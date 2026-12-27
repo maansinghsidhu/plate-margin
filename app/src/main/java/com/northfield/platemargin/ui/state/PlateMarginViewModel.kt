@@ -227,6 +227,32 @@ class PlateMarginViewModel(
 
     fun onAction(action: KitchenAction) {
         when (action) {
+            is KitchenAction.Navigate,
+            is KitchenAction.OpenDishTree,
+            KitchenAction.CloseDishTree,
+            is KitchenAction.SelectMatrixDish,
+            is KitchenAction.FilterCategory,
+            is KitchenAction.SearchQuery,
+            -> handleNavAction(action)
+            is KitchenAction.ShowPaywall,
+            is KitchenAction.ShowNewDishDialog,
+            is KitchenAction.ShowCsvImport,
+            is KitchenAction.ShowInvoiceParser,
+            is KitchenAction.HandleSharedCsv,
+            is KitchenAction.HandleSharedInvoiceImage,
+            is KitchenAction.PostMessage,
+            KitchenAction.ClearMessage,
+            -> handleUiSheetAction(action)
+            is KitchenAction.PurchaseProPlan ->
+                entitlementRepository.launchPurchase(action.activity, action.productId)
+            KitchenAction.RestorePurchases -> entitlementRepository.restorePurchases()
+            KitchenAction.SignOut -> cloudSyncRepository.signOut()
+            else -> viewModelScope.launch { dispatchAsyncAction(action) }
+        }
+    }
+
+    private fun handleNavAction(action: KitchenAction) {
+        when (action) {
             is KitchenAction.Navigate ->
                 localFlags.update { it.copy(activeDestination = action.destination, selectedDishId = null) }
             is KitchenAction.OpenDishTree ->
@@ -237,6 +263,12 @@ class PlateMarginViewModel(
             is KitchenAction.SelectMatrixDish -> localFlags.update { it.copy(selectedMatrixDishId = action.dishId) }
             is KitchenAction.FilterCategory -> localFlags.update { it.copy(selectedCategoryFilter = action.category) }
             is KitchenAction.SearchQuery -> localFlags.update { it.copy(searchQuery = action.query) }
+            else -> Unit
+        }
+    }
+
+    private fun handleUiSheetAction(action: KitchenAction) {
+        when (action) {
             is KitchenAction.ShowPaywall -> localFlags.update { it.copy(showPaywall = action.show) }
             is KitchenAction.ShowNewDishDialog -> localFlags.update { it.copy(showNewDishDialog = action.show) }
             is KitchenAction.ShowCsvImport -> localFlags.update {
@@ -259,72 +291,80 @@ class PlateMarginViewModel(
                 }
                 runInvoiceBitmapParse(action.bitmap)
             }
-            is KitchenAction.PurchaseProPlan -> entitlementRepository.launchPurchase(action.activity, action.productId)
-            KitchenAction.RestorePurchases -> entitlementRepository.restorePurchases()
-            KitchenAction.SignOut -> cloudSyncRepository.signOut()
             is KitchenAction.PostMessage -> localFlags.update { it.copy(snackbarMessage = action.message) }
             KitchenAction.ClearMessage -> {
                 entitlementRepository.clearStatusMessage()
                 localFlags.update { it.copy(snackbarMessage = null) }
             }
-            else -> handleAsyncAction(action)
+            else -> Unit
         }
     }
 
-    private fun handleAsyncAction(action: KitchenAction) {
-        viewModelScope.launch {
-            when (action) {
-                is KitchenAction.SaveDish -> {
-                    kitchenRepository.saveDish(action.dish)
-                    localFlags.update {
-                        it.copy(showNewDishDialog = false, snackbarMessage = "Saved ${action.dish.name}")
-                    }
-                }
-                is KitchenAction.DeleteDish -> {
-                    kitchenRepository.deleteDish(action.dishId)
-                    localFlags.update {
-                        it.copy(
-                            selectedDishId = if (it.selectedDishId == action.dishId) null else it.selectedDishId,
-                            snackbarMessage = "Dish removed from menu.",
-                        )
-                    }
-                }
-                is KitchenAction.SaveIngredient -> {
-                    kitchenRepository.saveIngredient(action.ingredient)
-                    localFlags.update { it.copy(snackbarMessage = "Updated ${action.ingredient.name}") }
-                }
-                is KitchenAction.DeleteIngredient -> {
-                    kitchenRepository.deleteIngredient(action.ingredientId)
-                    localFlags.update { it.copy(snackbarMessage = "Ingredient deleted.") }
-                }
-                is KitchenAction.SaveSubRecipe -> {
-                    kitchenRepository.saveSubRecipe(action.subRecipe)
-                    localFlags.update { it.copy(snackbarMessage = "Saved ${action.subRecipe.name}") }
-                }
-                is KitchenAction.DeleteSubRecipe -> {
-                    kitchenRepository.deleteSubRecipe(action.subRecipeId)
-                    localFlags.update { it.copy(snackbarMessage = "Sub-recipe deleted.") }
-                }
-                is KitchenAction.ImportVendorCsv -> applyCsvImport(action.rawCsv)
-                is KitchenAction.ParseInvoiceText -> runInvoiceTextParse(action.rawText)
-                is KitchenAction.ParseInvoiceBitmap -> runInvoiceBitmapParse(action.bitmap)
-                KitchenAction.ApplyParsedInvoice -> applyParsedInvoice()
-                is KitchenAction.SetProPreview -> entitlementRepository.setProPreviewEnabled(action.enabled)
-                is KitchenAction.SetDynamicColor -> preferencesRepository.setUseDynamicColor(action.enabled)
-                is KitchenAction.SetCurrencySymbol -> preferencesRepository.setCurrencySymbol(action.symbol)
-                is KitchenAction.SetKitchenName -> preferencesRepository.setKitchenName(action.name)
-                KitchenAction.ResetSampleCatalog -> {
-                    kitchenRepository.resetToSampleCatalog()
-                    localFlags.update { it.copy(selectedDishId = null, snackbarMessage = "Restored sample catalog.") }
-                }
-                is KitchenAction.SignInGoogle -> {
-                    cloudSyncRepository.signInWithGoogle(action.activity).onFailure { err ->
-                        localFlags.update { it.copy(snackbarMessage = err.message ?: "Sign-in unavailable.") }
-                    }
-                }
-                KitchenAction.SyncNow -> syncCatalogToCloud()
-                else -> Unit
+    private suspend fun dispatchAsyncAction(action: KitchenAction) {
+        when (action) {
+            is KitchenAction.SaveDish,
+            is KitchenAction.DeleteDish,
+            is KitchenAction.SaveIngredient,
+            is KitchenAction.DeleteIngredient,
+            is KitchenAction.SaveSubRecipe,
+            is KitchenAction.DeleteSubRecipe,
+            -> handleCatalogCrud(action)
+            is KitchenAction.ImportVendorCsv -> applyCsvImport(action.rawCsv)
+            is KitchenAction.ParseInvoiceText -> runInvoiceTextParse(action.rawText)
+            is KitchenAction.ParseInvoiceBitmap -> runInvoiceBitmapParse(action.bitmap)
+            KitchenAction.ApplyParsedInvoice -> applyParsedInvoice()
+            is KitchenAction.SetProPreview -> entitlementRepository.setProPreviewEnabled(action.enabled)
+            is KitchenAction.SetDynamicColor -> preferencesRepository.setUseDynamicColor(action.enabled)
+            is KitchenAction.SetCurrencySymbol -> preferencesRepository.setCurrencySymbol(action.symbol)
+            is KitchenAction.SetKitchenName -> preferencesRepository.setKitchenName(action.name)
+            KitchenAction.ResetSampleCatalog -> {
+                kitchenRepository.resetToSampleCatalog()
+                localFlags.update { it.copy(selectedDishId = null, snackbarMessage = "Restored sample catalog.") }
             }
+            is KitchenAction.SignInGoogle -> {
+                cloudSyncRepository.signInWithGoogle(action.activity).onFailure { err ->
+                    localFlags.update { it.copy(snackbarMessage = err.message ?: "Sign-in unavailable.") }
+                }
+            }
+            KitchenAction.SyncNow -> syncCatalogToCloud()
+            else -> Unit
+        }
+    }
+
+    private suspend fun handleCatalogCrud(action: KitchenAction) {
+        when (action) {
+            is KitchenAction.SaveDish -> {
+                kitchenRepository.saveDish(action.dish)
+                localFlags.update {
+                    it.copy(showNewDishDialog = false, snackbarMessage = "Saved ${action.dish.name}")
+                }
+            }
+            is KitchenAction.DeleteDish -> {
+                kitchenRepository.deleteDish(action.dishId)
+                localFlags.update {
+                    it.copy(
+                        selectedDishId = if (it.selectedDishId == action.dishId) null else it.selectedDishId,
+                        snackbarMessage = "Dish removed from menu.",
+                    )
+                }
+            }
+            is KitchenAction.SaveIngredient -> {
+                kitchenRepository.saveIngredient(action.ingredient)
+                localFlags.update { it.copy(snackbarMessage = "Updated ${action.ingredient.name}") }
+            }
+            is KitchenAction.DeleteIngredient -> {
+                kitchenRepository.deleteIngredient(action.ingredientId)
+                localFlags.update { it.copy(snackbarMessage = "Ingredient deleted.") }
+            }
+            is KitchenAction.SaveSubRecipe -> {
+                kitchenRepository.saveSubRecipe(action.subRecipe)
+                localFlags.update { it.copy(snackbarMessage = "Saved ${action.subRecipe.name}") }
+            }
+            is KitchenAction.DeleteSubRecipe -> {
+                kitchenRepository.deleteSubRecipe(action.subRecipeId)
+                localFlags.update { it.copy(snackbarMessage = "Sub-recipe deleted.") }
+            }
+            else -> Unit
         }
     }
 

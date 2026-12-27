@@ -57,7 +57,7 @@ class CloudSyncRepository(
             return
         }
         val auth = runCatching {
-            FirebaseAuth.getInstance().apply { tenantId = BuildConfig.FIREBASE_TENANT_ID }
+            FirebaseAuth.getInstance().apply { setTenantId(BuildConfig.FIREBASE_TENANT_ID) }
         }.getOrNull()
         val user = auth?.currentUser
         _state.update {
@@ -94,7 +94,7 @@ class CloudSyncRepository(
             val result = credentialManager.getCredential(activityContext, request)
             val googleCred = GoogleIdTokenCredential.createFrom(result.credential.data)
             val firebaseCred = GoogleAuthProvider.getCredential(googleCred.idToken, null)
-            FirebaseAuth.getInstance().apply { tenantId = BuildConfig.FIREBASE_TENANT_ID }
+            FirebaseAuth.getInstance().apply { setTenantId(BuildConfig.FIREBASE_TENANT_ID) }
                 .signInWithCredential(firebaseCred).await()
             refreshAuthState()
         }.onFailure { err ->
@@ -104,7 +104,7 @@ class CloudSyncRepository(
 
     fun signOut() {
         runCatching {
-            FirebaseAuth.getInstance().apply { tenantId = BuildConfig.FIREBASE_TENANT_ID }.signOut()
+            FirebaseAuth.getInstance().apply { setTenantId(BuildConfig.FIREBASE_TENANT_ID) }.signOut()
         }
         refreshAuthState()
         _state.update { it.copy(statusMessage = "Signed out. Local kitchen data preserved.") }
@@ -120,7 +120,7 @@ class CloudSyncRepository(
         if (!firebaseReady) {
             return@withContext Result.failure(IllegalStateException("Firebase not configured in this build."))
         }
-        val auth = FirebaseAuth.getInstance().apply { tenantId = BuildConfig.FIREBASE_TENANT_ID }
+        val auth = FirebaseAuth.getInstance().apply { setTenantId(BuildConfig.FIREBASE_TENANT_ID) }
         val uid = auth.currentUser?.uid
             ?: return@withContext Result.failure(IllegalStateException("Sign in with Google first to sync."))
 
@@ -129,7 +129,8 @@ class CloudSyncRepository(
             val db = FirebaseFirestore.getInstance(FirebaseApp.getInstance(), BuildConfig.FIRESTORE_DATABASE_ID)
             val userRoot = db.collection("users").document(uid)
             val now = System.currentTimeMillis()
-            uploadCatalog(userRoot, dishes, subRecipes, ingredients, prefs, now)
+            val payload = SyncCatalogPayload(dishes, subRecipes, ingredients, prefs, now)
+            uploadCatalog(userRoot, payload)
             preferencesRepository.updateLastSyncEpochMs(now)
             _state.update {
                 it.copy(
@@ -145,15 +146,20 @@ class CloudSyncRepository(
         }.map { }
     }
 
+    private data class SyncCatalogPayload(
+        val dishes: List<MenuDish>,
+        val subRecipes: List<SubRecipe>,
+        val ingredients: List<VendorIngredient>,
+        val prefs: KitchenPreferences,
+        val now: Long,
+    )
+
     private suspend fun uploadCatalog(
         userRoot: DocumentReference,
-        dishes: List<MenuDish>,
-        subRecipes: List<SubRecipe>,
-        ingredients: List<VendorIngredient>,
-        prefs: KitchenPreferences,
-        now: Long,
+        catalog: SyncCatalogPayload,
     ) {
-        dishes.forEach { dish ->
+        val now = catalog.now
+        catalog.dishes.forEach { dish ->
             val payload = mapOf(
                 "id" to dish.id,
                 "name" to dish.name,
@@ -163,7 +169,7 @@ class CloudSyncRepository(
             userRoot.collection("records").document("menu_dishes")
                 .collection("items").document(dish.id).set(payload).await()
         }
-        subRecipes.forEach { sub ->
+        catalog.subRecipes.forEach { sub ->
             val payload = mapOf(
                 "id" to sub.id,
                 "name" to sub.name,
@@ -173,7 +179,7 @@ class CloudSyncRepository(
             userRoot.collection("records").document("sub_recipes")
                 .collection("items").document(sub.id).set(payload).await()
         }
-        ingredients.forEach { ing ->
+        catalog.ingredients.forEach { ing ->
             val payload = mapOf(
                 "id" to ing.id,
                 "name" to ing.name,
@@ -186,19 +192,19 @@ class CloudSyncRepository(
         userRoot.collection("preferences").document("kitchen")
             .set(
                 mapOf(
-                    "kitchenName" to prefs.kitchenName,
-                    "currencySymbol" to prefs.currencySymbol,
-                    "defaultTargetFoodCostPercent" to prefs.defaultTargetFoodCostPercent,
-                    "defaultQFactorPercent" to prefs.defaultQFactorPercent,
+                    "kitchenName" to catalog.prefs.kitchenName,
+                    "currencySymbol" to catalog.prefs.currencySymbol,
+                    "defaultTargetFoodCostPercent" to catalog.prefs.defaultTargetFoodCostPercent,
+                    "defaultQFactorPercent" to catalog.prefs.defaultQFactorPercent,
                     "updatedAtEpochMs" to now,
                 ),
             ).await()
         userRoot.collection("backups").document("latest")
             .set(
                 mapOf(
-                    "dishCount" to dishes.size,
-                    "subRecipeCount" to subRecipes.size,
-                    "ingredientCount" to ingredients.size,
+                    "dishCount" to catalog.dishes.size,
+                    "subRecipeCount" to catalog.subRecipes.size,
+                    "ingredientCount" to catalog.ingredients.size,
                     "backedUpAtEpochMs" to now,
                 ),
             ).await()
