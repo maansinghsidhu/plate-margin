@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PlateMargin</string>
+    <string name="nav_cost_tree">成本树</string>
+    <string name="nav_matrix">菜单矩阵</string>
+    <string name="nav_pantry">原料库</string>
+    <string name="nav_studio">工作室</string>
+    <string name="shortcut_new_dish_short">新菜品</string>
+    <string name="shortcut_new_dish_long">新建菜品成本卡</string>
+    <string name="shortcut_import_csv_short">导入CSV</string>
+    <string name="shortcut_import_csv_long">导入供应商价格CSV</string>
+    <string name="shortcut_matrix_short">菜单矩阵</string>
+    <string name="shortcut_matrix_long">打开四象限矩阵</string>
+    <string name="action_add_dish">添加菜品</string>
+    <string name="action_add_ingredient">添加原料</string>
+    <string name="action_add_subrecipe">添加子配方</string>
+    <string name="action_import_invoice">发票识别</string>
+    <string name="action_import_csv">导入供应商CSV</string>
+    <string name="action_export_csv">导出CSV</string>
+    <string name="action_export_pdf">品牌PDF</string>
+    <string name="action_upgrade_pro">升级至Pro</string>
+    <string name="action_restore_purchases">恢复购买</string>
+    <string name="action_sync_now">立即同步</string>
+    <string name="action_sign_in_google">使用Google登录</string>
+    <string name="action_sign_out">退出登录</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">删除</string>
+    <string name="action_back">返回</string>
+    <string name="label_plate_cost">单盘成本</string>
+    <string name="label_menu_price">菜单售价</string>
+    <string name="label_food_cost_pct" formatted="false">食材成本率 %</string>
+    <string name="label_target_margin_pct" formatted="false">目标成本率 %</string>
+    <string name="label_suggested_price">建议售价</string>
+    <string name="label_contribution_margin">边际贡献</string>
+    <string name="label_yield_pct" formatted="false">净料出成率 %</string>
+    <string name="label_q_factor" formatted="false">Q系数损耗 %</string>
+    <string name="label_labor_overhead">人工与间接费用</string>
+    <string name="quadrant_star">明星菜</string>
+    <string name="quadrant_plowhorse">畅销菜</string>
+    <string name="quadrant_puzzle">潜力菜</string>
+    <string name="quadrant_dog">瘦狗菜</string>
+    <string name="paywall_title">PlateMargin Pro</string>
+    <string name="paywall_subtitle">解锁 Gemini 2.5 Flash 发票OCR、品牌宴会PDF报表与多门店云端同步。</string>
+    <string name="empty_dishes_title">暂无菜品成本记录</string>
+    <string name="empty_dishes_subtitle">添加您的第一道菜品，查看递归AP转EP成本树和目标毛利。</string>
+    <string name="privacy_policy_label">隐私政策</string>
+</resources>

@@ -1,0 +1,18 @@
+PlateMargin, şefler, restoranlar, fırınlar ve catering işletmeleri için geliştirilmiş çevrimdışı öncelikli bir reçete maliyet ve menü mühendisliği uygulamasıdır.
+
+Brüt satın alma birimlerini (AP) net yenilebilir porsiyon maliyetine (EP) dönüştürün, alt reçeteleri ana yemeklere bağlayın ve zorunlu üyelik ya da yüksek SaaS ücretleri olmadan menü kârlılığınızı artırın.
+
+ÜCRETSİZ TEMEL ÖZELLİKLER:
+- AP-EP Verim Motoru: Toplu alım birimlerini (kg, g, lb, oz, L, mL, koli, adet) ayıklama ve pişirme firesiyle gerçek tabak maliyetine çevirin.
+- İç İçe Alt Reçete Ağacı: Sos, stok ve hamurları Q-faktörü ve işçilik/genel giderlerle ana tabağa dahil edin.
+- 4 Kadranlı Menü Matrisi: Popülerlik ve katkı payını gösteren etkileşimli Kasavana-Smith grafiği (Yıldız, Yük Beygiri, Bulmaca, Zayıf).
+- Canlı Hedef Maliyet Kaydırıcısı: Hedef gıda maliyeti % değerine göre önerilen menü fiyatını anında görün.
+- Tedarikçi CSV İçe/Dışa Aktarma: Android Paylaş menüsünden fiyat listesi CSV dosyalarını doğrudan alın.
+
+PLATEMARGIN PRO (İSTEĞE BAĞLI):
+- Gemini 2.5 Flash Fatura OCR: Fatura fotoğrafı veya metninden birim fiyat ve zam uyarılarını çıkarın.
+- Markalı PDF Raporlar: Mutfak reçete kartları ve catering teklif PDF'leri oluşturun.
+- Çoklu Mutfak Bulut Eşitleme: İsteğe bağlı Google girişi ve Cloud Firestore yedekleme.
+
+GİZLİLİK VE ÇEVRİMDIŞI KULLANIM:
+Temel özellikler reklamsız ve %100 çevrimdışı çalışır.

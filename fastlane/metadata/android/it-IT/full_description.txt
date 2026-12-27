@@ -1,0 +1,18 @@
+PlateMargin è un'app offline per il calcolo del food cost e il menu engineering pensata per chef, ristoranti, pasticcerie e catering.
+
+Converti le confezioni acquistate (AP) in costo netto commestibile (EP), annida le sottoricette nei piatti finali e migliora i margini del menu senza costosi abbonamenti o registrazione obbligatoria.
+
+FUNZIONI GRATUITE:
+- Motore di Resa AP-EP: Trasforma unità di acquisto (kg, g, lb, oz, L, mL, cassa, pz) in costo piatto reale calcolando scarti e calo peso in cottura.
+- Albero Ricorsivo Sottoricette: Includi fondi, salse e impasti nei piatti con fattore Q di scarto e costi di manodopera.
+- Matrice Menu a 4 Quadranti: Grafico interattivo Kasavana-Smith (Popolarità vs Margine di Contribuzione) per Stelle, Cavalli di Battaglia, Enigmi e Cani.
+- Cursore Food Cost Obiettivo: Regola la % desiderata e scopri subito il prezzo di vendita consigliato.
+- Importazione ed Esportazione CSV: Aggiorna i listini fornitori tramite Condividi di Android o esporta i riepiloghi.
+
+PLATEMARGIN PRO (OPZIONALE):
+- Lettore Fatture Gemini 2.5 Flash: Estrai righe, formati e aumenti di prezzo da foto o testo.
+- Report PDF Personalizzati: Esporta schede tecniche per cucina e preventivi catering.
+- Sync Cloud Multi-Cucina: Backup opzionale con Google e Cloud Firestore.
+
+PRIVACY E OFFLINE:
+Tutte le funzioni principali lavorano al 100% offline, senza pubblicità né permessi invasivi.

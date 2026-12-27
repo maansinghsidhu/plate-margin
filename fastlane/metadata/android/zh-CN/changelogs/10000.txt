@@ -1,0 +1,1 @@
+PlateMargin v1.0.0 首次发布！支持 AP 转 EP 出成率计算、四象限菜单矩阵、供应商 CSV 导入与 Pro 发票 OCR。

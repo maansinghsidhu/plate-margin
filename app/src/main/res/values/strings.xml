@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PlateMargin</string>
+    <string name="nav_cost_tree">Cost Tree</string>
+    <string name="nav_matrix">Matrix</string>
+    <string name="nav_pantry">Pantry</string>
+    <string name="nav_studio">Studio</string>
+    <string name="shortcut_new_dish_short">New Dish</string>
+    <string name="shortcut_new_dish_long">New Dish Cost Ticket</string>
+    <string name="shortcut_import_csv_short">Import CSV</string>
+    <string name="shortcut_import_csv_long">Import Vendor Price CSV</string>
+    <string name="shortcut_matrix_short">Menu Matrix</string>
+    <string name="shortcut_matrix_long">Open 4-Quadrant Matrix</string>
+    <string name="action_add_dish">Add Dish</string>
+    <string name="action_add_ingredient">Add Ingredient</string>
+    <string name="action_add_subrecipe">Add Sub-Recipe</string>
+    <string name="action_import_invoice">Invoice Parser</string>
+    <string name="action_import_csv">Import Vendor CSV</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="action_export_pdf">Branded PDF</string>
+    <string name="action_upgrade_pro">Upgrade to Pro</string>
+    <string name="action_restore_purchases">Restore Purchases</string>
+    <string name="action_sync_now">Sync Now</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_back">Back</string>
+    <string name="label_plate_cost">Plate Cost</string>
+    <string name="label_menu_price">Menu Price</string>
+    <string name="label_food_cost_pct" formatted="false">Food Cost %</string>
+    <string name="label_target_margin_pct" formatted="false">Target Food Cost %</string>
+    <string name="label_suggested_price">Suggested Price</string>
+    <string name="label_contribution_margin">Contribution Margin</string>
+    <string name="label_yield_pct" formatted="false">EP Yield %</string>
+    <string name="label_q_factor" formatted="false">Q-Factor %</string>
+    <string name="label_labor_overhead">Labor &amp; Overhead</string>
+    <string name="quadrant_star">Star</string>
+    <string name="quadrant_plowhorse">Plowhorse</string>
+    <string name="quadrant_puzzle">Puzzle</string>
+    <string name="quadrant_dog">Dog</string>
+    <string name="paywall_title">PlateMargin Pro</string>
+    <string name="paywall_subtitle">Unlock Gemini 2.5 Flash invoice OCR, branded catering PDFs, and multi-kitchen cloud sync.</string>
+    <string name="empty_dishes_title">No dishes costed yet</string>
+    <string name="empty_dishes_subtitle">Add your first menu dish to inspect its recursive AP-to-EP cost tree and target margin.</string>
+    <string name="privacy_policy_label">Privacy Policy</string>
+</resources>

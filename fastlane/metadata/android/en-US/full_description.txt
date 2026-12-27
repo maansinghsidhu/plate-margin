@@ -1,0 +1,18 @@
+PlateMargin is an offline-first culinary costing and menu-engineering calculator built for chefs, bistros, bakeries, caterers, and foodservice operators.
+
+Calculate true Edible-Portion (EP) plate costs from As-Purchased (AP) bulk packs, roll nested sub-recipes into final dishes, and engineer a more profitable menu without pricey monthly SaaS seats or mandatory sign-up walls.
+
+FREE CORE FEATURES:
+- AP-to-EP Yield Engine: Convert bulk purchase units (kg, g, lb, oz, L, mL, case, ea) into net Edible-Portion plate costs using trim loss and cooking shrinkage percentages.
+- Recursive Sub-Recipe Cost Tree: Nest house stocks, sauces, doughs, and spice blends into final dishes with configurable Q-factor waste buffers and prep labor/overhead.
+- 4-Quadrant Menu Engineering Matrix: Interactive Kasavana-Smith scatter canvas (Popularity vs Contribution Margin) categorizing dishes into Stars, Plowhorses, Puzzles, and Dogs.
+- Live Target Margin Slider: Adjust target food cost % to see suggested menu prices and contribution margin deltas in real time.
+- Vendor CSV Import & Export: Receive vendor price lists directly via Android Share Sheet CSVs or export dish cost summaries.
+
+OPTIONAL PLATEMARGIN PRO:
+- Gemini 2.5 Flash Invoice OCR: Scan distributor invoice photos or line-item text to extract pack sizes, unit prices, and inflation alerts.
+- Branded PDF Reports: Export clean chef and catering cost sheets.
+- Multi-Kitchen Cloud Sync: Optional Google Credential Manager sign-in with Cloud Firestore backup across devices.
+
+PRIVACY & OFFLINE DESIGN:
+Core recipe costing, yield math, and CSV tools work 100% offline with zero ads and zero dangerous runtime permissions.

@@ -1,0 +1,18 @@
+PlateMargin é uma calculadora offline de ficha técnica gastronômica e engenharia de cardápio feita para chefs, bistrôs, padarias e operações de foodservice.
+
+Transforme embalagens compradas (AP) em custo líquido comestível (EP), aninhe sub-receitas em pratos finais e aumente o lucro do cardápio sem sistemas caros nem login obrigatório.
+
+RECURSOS GRATUITOS:
+- Motor de Rendimento AP para EP: Converta unidades de compra (kg, g, lb, oz, L, mL, caixa, un) em custo real por porção aplicando perdas de limpeza e cocção.
+- Árvore Recursiva de Sub-Receitas: Combine caldos, molhos e massas dentro dos pratos com Fator Q de quebra e custos de mão de obra.
+- Matriz de Engenharia de Cardápio: Gráfico interativo Kasavana-Smith (Popularidade x Margem de Contribuição) com Estrelas, Burros de Carga, Quebra-Cabeças e Abacaxis.
+- Simulador de CMV Alvo: Ajuste a meta de custo de alimentos % e veja o preço sugerido em tempo real.
+- Importação e Exportação CSV: Atualize preços de fornecedores pelo compartilhamento do Android ou exporte planilhas.
+
+PLATEMARGIN PRO (OPCIONAL):
+- Leitor de Notas Gemini 2.5 Flash: Extraia itens, embalagens e alertas de inflação de fotos ou textos de notas fiscais.
+- Relatórios PDF Personalizados: Exporte fichas técnicas e orçamentos de buffet.
+- Sincronização Multi-Cozinha: Backup opcional na nuvem com Google e Cloud Firestore.
+
+PRIVACIDADE E MODO OFFLINE:
+Funciona 100% offline nas funções principais, sem anúncios e sem permissões sensíveis.

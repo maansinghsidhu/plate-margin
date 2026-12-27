@@ -1,0 +1,18 @@
+PlateMargin ist eine Offline-App für Rezeptkalkulation und Menu Engineering, entwickelt für Köche, Bistros, Bäckereien und Gastronomiebetriebe.
+
+Berechnen Sie den echten Netto-Wareneinsatz (EP) aus Einkaufsmengen (AP), verschachteln Sie Unterrezepte und steigern Sie Ihren Deckungsbeitrag ohne teure SaaS-Abos oder Kontozwang.
+
+KOSTENLOSE KERNFUNKTIONEN:
+- AP-zu-EP-Ausbeute-Engine: Rechnet Einkaufseinheiten (kg, g, lb, oz, L, mL, Kiste, Stk) über Parier- und Garverluste exakt in Tellerkosten um.
+- Rekursiver Unterrezept-Baum: Integriert Fonds, Saucen und Teige inklusive Q-Faktor-Puffer und Arbeits-/Gemeinkosten.
+- 4-Quadranten-Menü-Matrix: Interaktives Kasavana-Smith-Streudiagramm (Beliebtheit vs. Deckungsbeitrag) mit Stars, Rennern, Schläfern und Verlierern.
+- Ziel-Wareneinsatz-Regler: Ziel-% anpassen und sofort den empfohlenen Kartenpreis ablesen.
+- Lieferanten-CSV-Import & Export: Preislisten direkt per Android-Teilen einlesen oder Kalkulationen exportieren.
+
+OPTIONAL PLATEMARGIN PRO:
+- Gemini 2.5 Flash Rechnungs-OCR: Rechnungsfotos oder Texte scannen und Preissteigerungen erkennen.
+- Marken-PDF-Berichte: Saubere Kalkulations- und Catering-PDFs exportieren.
+- Multi-Küchen-Cloud-Sync: Optionales Backup über Google-Anmeldung und Cloud Firestore.
+
+DATENSCHUTZ & OFFLINE:
+Alle Kernfunktionen laufen 100 % offline, ohne Werbung und ohne kritische Berechtigungen.

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PlateMargin</string>
+    <string name="nav_cost_tree">원가 트리</string>
+    <string name="nav_matrix">매트릭스</string>
+    <string name="nav_pantry">식자재고</string>
+    <string name="nav_studio">스튜디오</string>
+    <string name="shortcut_new_dish_short">새 메뉴</string>
+    <string name="shortcut_new_dish_long">새 메뉴 원가표</string>
+    <string name="shortcut_import_csv_short">CSV 가져오기</string>
+    <string name="shortcut_import_csv_long">공급가 CSV 가져오기</string>
+    <string name="shortcut_matrix_short">메뉴 매트릭스</string>
+    <string name="shortcut_matrix_long">4사분면 매트릭스 열기</string>
+    <string name="action_add_dish">메뉴 추가</string>
+    <string name="action_add_ingredient">식재료 추가</string>
+    <string name="action_add_subrecipe">하위 레시피 추가</string>
+    <string name="action_import_invoice">명세서 OCR</string>
+    <string name="action_import_csv">거래처 CSV 가져오기</string>
+    <string name="action_export_csv">CSV 내보내기</string>
+    <string name="action_export_pdf">브랜드 PDF</string>
+    <string name="action_upgrade_pro">Pro 업그레이드</string>
+    <string name="action_restore_purchases">구매 복원</string>
+    <string name="action_sync_now">지금 동기화</string>
+    <string name="action_sign_in_google">Google로 로그인</string>
+    <string name="action_sign_out">로그아웃</string>
+    <string name="action_save">저장</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_delete">삭제</string>
+    <string name="action_back">뒤로</string>
+    <string name="label_plate_cost">접시 원가</string>
+    <string name="label_menu_price">판매 가격</string>
+    <string name="label_food_cost_pct" formatted="false">식자재 원가율 %</string>
+    <string name="label_target_margin_pct" formatted="false">목표 원가율 %</string>
+    <string name="label_suggested_price">권장 가격</string>
+    <string name="label_contribution_margin">공헌 이익</string>
+    <string name="label_yield_pct" formatted="false">가식부 수율 EP %</string>
+    <string name="label_q_factor" formatted="false">Q-팩터 %</string>
+    <string name="label_labor_overhead">인건비 및 간접비</string>
+    <string name="quadrant_star">스타</string>
+    <string name="quadrant_plowhorse">효자 상품</string>
+    <string name="quadrant_puzzle">퍼즐</string>
+    <string name="quadrant_dog">도그</string>
+    <string name="paywall_title">PlateMargin Pro</string>
+    <string name="paywall_subtitle">Gemini 2.5 Flash 거래명세서 OCR, 브랜드 케이터링 PDF 및 멀티 주방 클라우드 동기화.</string>
+    <string name="empty_dishes_title">원가 계산된 메뉴가 없습니다</string>
+    <string name="empty_dishes_subtitle">첫 메뉴를 추가해 AP-EP 원가 트리와 목표 마진을 확인하세요.</string>
+    <string name="privacy_policy_label">개인정보 처리방침</string>
+</resources>

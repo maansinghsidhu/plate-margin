@@ -1,0 +1,18 @@
+PlateMargin es una calculadora profesional de escandallos, costos de recetas e ingeniería de menús sin conexión, diseñada para chefs, restaurantes, pastelerías y negocios gastronómicos.
+
+Convierte compras brutas (AP) en porciones netas comestibles (EP), anida subrecetas recursivas y optimiza la rentabilidad de tu carta sin suscripciones SaaS costosas ni registro obligatorio.
+
+FUNCIONES GRATUITAS:
+- Motor de Rendimiento AP a EP: Convierte unidades de compra (kg, g, lb, oz, L, mL, caja, ud) en costo neto real aplicando porcentajes de merma por limpieza y cocción.
+- Árbol Recursivo de Subrecetas: Integra fondos, salsas, masas y preparaciones previas en cada plato con factor Q de desperdicio y mano de obra.
+- Matriz de Ingeniería de Menú: Gráfico interactivo Kasavana-Smith (Popularidad vs Margen de Contribución) con Estrellas, Caballos de Batalla, Rompecabezas y Perros.
+- Simulador de Margen Objetivo: Ajusta el % de costo deseado y obtén precios de venta sugeridos al instante.
+- Importación y Exportación CSV: Actualiza tarifas de proveedores desde la hoja de compartir de Android o exporta resúmenes.
+
+PLATEMARGIN PRO (OPCIONAL):
+- Lector de Facturas Gemini 2.5 Flash: Extrae líneas, formatos y subidas de precio desde fotos o texto de facturas.
+- Informes PDF con Marca: Exporta fichas de costo para cocina y presupuestos de catering.
+- Sincronización en la Nube: Copia de seguridad opcional con Google y Cloud Firestore.
+
+PRIVACIDAD Y MODO SIN CONEXIÓN:
+Todas las funciones esenciales operan 100 % sin internet, sin anuncios y sin permisos invasivos.

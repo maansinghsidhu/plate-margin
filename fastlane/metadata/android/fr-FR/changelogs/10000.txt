@@ -1,0 +1,1 @@
+Sortie v1.0.0 de PlateMargin ! Moteur de rendement AP vers EP, matrice 4 quadrants, import CSV et OCR factures Pro.
