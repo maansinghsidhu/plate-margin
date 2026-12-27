@@ -245,28 +245,7 @@ fun SubRecipeDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val comps = firstIng?.let {
-                        listOf(
-                            RecipeComponent(
-                                id = "sc_${UUID.randomUUID().toString().take(6)}",
-                                targetType = ComponentTargetType.INGREDIENT,
-                                targetId = it.id,
-                                quantity = (firstIngQtyText.toDoubleOrNull() ?: 250.0).coerceAtLeast(1.0),
-                                unit = PurchaseUnit.G,
-                            ),
-                        )
-                    }.orEmpty()
-                    onSave(
-                        SubRecipe(
-                            id = "sub_${UUID.randomUUID().toString().take(8)}",
-                            name = name.trim().ifBlank { "House Prep Batch" },
-                            prepCategory = "Prep",
-                            yieldQuantity = (yieldQtyText.toDoubleOrNull() ?: 1.0).coerceAtLeast(0.1),
-                            yieldUnit = PurchaseUnit.L,
-                            qFactorPercent = (qFactorText.toDoubleOrNull() ?: 4.0).coerceIn(0.0, 25.0),
-                            components = comps,
-                        ),
-                    )
+                    onSave(buildSubRecipe(name, yieldQtyText, qFactorText, firstIng, firstIngQtyText))
                 },
                 modifier = Modifier.testTag("btn_save_subrecipe"),
             ) {
@@ -274,6 +253,35 @@ fun SubRecipeDialog(
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+private fun buildSubRecipe(
+    name: String,
+    yieldQtyText: String,
+    qFactorText: String,
+    firstIng: VendorIngredient?,
+    firstIngQtyText: String,
+): SubRecipe {
+    val comps = firstIng?.let {
+        listOf(
+            RecipeComponent(
+                id = "sc_${UUID.randomUUID().toString().take(6)}",
+                targetType = ComponentTargetType.INGREDIENT,
+                targetId = it.id,
+                quantity = (firstIngQtyText.toDoubleOrNull() ?: 250.0).coerceAtLeast(1.0),
+                unit = PurchaseUnit.G,
+            ),
+        )
+    }.orEmpty()
+    return SubRecipe(
+        id = "sub_${UUID.randomUUID().toString().take(8)}",
+        name = name.trim().ifBlank { "House Prep Batch" },
+        prepCategory = "Prep",
+        yieldQuantity = (yieldQtyText.toDoubleOrNull() ?: 1.0).coerceAtLeast(0.1),
+        yieldUnit = PurchaseUnit.L,
+        qFactorPercent = (qFactorText.toDoubleOrNull() ?: 4.0).coerceIn(0.0, 25.0),
+        components = comps,
     )
 }
 

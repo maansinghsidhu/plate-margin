@@ -84,36 +84,35 @@ class MainActivity : ComponentActivity() {
             intent.getParcelableExtra(Intent.EXTRA_STREAM)
         }
 
-        if (mime.startsWith("image/") && streamUri != null) {
-            runCatching {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, streamUri))
-                } else {
-                    MediaStore.Images.Media.getBitmap(contentResolver, streamUri)
-                }
-            }.onSuccess { bmp -> viewModel.onAction(KitchenAction.HandleSharedInvoiceImage(bmp)) }
-            return
-        }
-
-        if (mime == "application/pdf" && streamUri != null) {
-            val rendered = renderPdfFirstPage(streamUri)
-            if (rendered != null) {
-                viewModel.onAction(KitchenAction.HandleSharedInvoiceImage(rendered))
-            } else {
-                viewModel.onAction(KitchenAction.Navigate(KitchenDestination.PANTRY))
-                viewModel.onAction(KitchenAction.ShowInvoiceParser(true))
-                viewModel.onAction(KitchenAction.PostMessage("Could not decode PDF page; paste invoice text."))
+        when {
+            mime.startsWith("image/") && streamUri != null -> {
+                runCatching {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, streamUri))
+                    } else {
+                        MediaStore.Images.Media.getBitmap(contentResolver, streamUri)
+                    }
+                }.onSuccess { bmp -> viewModel.onAction(KitchenAction.HandleSharedInvoiceImage(bmp)) }
             }
-            return
-        }
 
-        if (streamUri != null) {
-            readTextFromUri(streamUri)?.let { viewModel.onAction(KitchenAction.HandleSharedCsv(it)) }
-            return
-        }
+            mime == "application/pdf" && streamUri != null -> {
+                val rendered = renderPdfFirstPage(streamUri)
+                if (rendered != null) {
+                    viewModel.onAction(KitchenAction.HandleSharedInvoiceImage(rendered))
+                } else {
+                    viewModel.onAction(KitchenAction.Navigate(KitchenDestination.PANTRY))
+                    viewModel.onAction(KitchenAction.ShowInvoiceParser(true))
+                    viewModel.onAction(KitchenAction.PostMessage("Could not decode PDF page; paste invoice text."))
+                }
+            }
 
-        if (!extraText.isNullOrBlank()) {
-            viewModel.onAction(KitchenAction.HandleSharedCsv(extraText))
+            streamUri != null -> {
+                readTextFromUri(streamUri)?.let { viewModel.onAction(KitchenAction.HandleSharedCsv(it)) }
+            }
+
+            !extraText.isNullOrBlank() -> {
+                viewModel.onAction(KitchenAction.HandleSharedCsv(extraText))
+            }
         }
     }
 
