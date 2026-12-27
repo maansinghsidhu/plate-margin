@@ -1,5 +1,6 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import com.diffplug.spotless.LineEnding
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
@@ -102,7 +103,21 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
+            all {
+                it.maxHeapSize = "1536m"
+                it.systemProperty(
+                    "robolectric.dependency.repo.url",
+                    "https://maven-central.storage-download.googleapis.com/maven2",
+                )
+                it.systemProperty("robolectric.dependency.repo.id", "gcs-maven-central")
+            }
         }
+    }
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+        checkReleaseBuilds = false
     }
 
     packaging {
@@ -129,13 +144,26 @@ detekt {
 }
 
 spotless {
+    lineEndings = LineEnding.UNIX
     kotlin {
         target("src/**/*.kt")
-        ktlint("1.4.1")
+        ktlint("1.4.1").editorConfigOverride(
+            mapOf(
+                "ktlint_code_style" to "intellij_idea",
+                "ktlint_function_naming_ignore_when_annotated_with" to "Composable",
+                "ij_kotlin_imports_layout" to "*",
+                "max_line_length" to "120",
+            ),
+        )
     }
     kotlinGradle {
         target("*.gradle.kts")
-        ktlint("1.4.1")
+        ktlint("1.4.1").editorConfigOverride(
+            mapOf(
+                "ktlint_code_style" to "intellij_idea",
+                "ij_kotlin_imports_layout" to "*",
+            ),
+        )
     }
 }
 
