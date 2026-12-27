@@ -103,6 +103,12 @@ class PlateMarginUiTest {
         composeRule.onNodeWithTag("list_studio_settings")
             .performScrollToNode(hasTestTag("btn_open_paywall"))
         composeRule.onNodeWithTag("btn_open_paywall").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runCatching {
+                composeRule.onNodeWithTag("plan_${ProCatalog.PRO_YEARLY_ID}").assertExists()
+                true
+            }.getOrDefault(false)
+        }
         composeRule.onNodeWithTag("plan_${ProCatalog.PRO_YEARLY_ID}").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Pro Monthly").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Lifetime Kitchen License").performScrollTo().assertIsDisplayed()
