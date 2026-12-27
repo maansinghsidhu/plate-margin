@@ -238,24 +238,26 @@ private fun ProMembershipCard(
                     Text(stringResource(R.string.action_restore_purchases))
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Debug / QA Pro Preview", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        text = "Test Pro features offline without Play Billing",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+            if (BuildConfig.DEBUG) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Debug / QA Pro Preview", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            text = "Test Pro features offline without Play Billing",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = ent.isProPreviewEnabled,
+                        onCheckedChange = onToggleProPreview,
+                        modifier = Modifier.testTag("switch_pro_preview"),
                     )
                 }
-                Switch(
-                    checked = ent.isProPreviewEnabled,
-                    onCheckedChange = onToggleProPreview,
-                    modifier = Modifier.testTag("switch_pro_preview"),
-                )
             }
         }
     }

@@ -137,6 +137,12 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+tasks.configureEach {
+    if (name == "kspReleaseKotlin") {
+        mustRunAfter("kspDebugKotlin")
+    }
+}
+
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))

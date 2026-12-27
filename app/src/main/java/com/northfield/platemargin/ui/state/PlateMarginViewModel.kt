@@ -2,9 +2,12 @@ package com.northfield.platemargin.ui.state
 
 import android.app.Activity
 import android.graphics.Bitmap
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.northfield.platemargin.data.ai.InvoiceParserRepository
 import com.northfield.platemargin.data.ai.ParsedInvoiceResult
 import com.northfield.platemargin.data.billing.EntitlementRepository
@@ -151,9 +154,10 @@ class PlateMarginViewModel(
     private val entitlementRepository: EntitlementRepository,
     private val invoiceParserRepository: InvoiceParserRepository,
     private val cloudSyncRepository: CloudSyncRepository,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
-    private val localFlags = MutableStateFlow(LocalUiFlags())
+    private val localFlags = MutableStateFlow(restoreLocalFlags(savedStateHandle))
 
     private val kitchenFlows = combine(
         kitchenRepository.dishesFlow,
@@ -212,6 +216,15 @@ class PlateMarginViewModel(
     )
 
     init {
+        viewModelScope.launch {
+            localFlags.collect { flags ->
+                savedStateHandle[KEY_DEST] = flags.activeDestination.name
+                savedStateHandle[KEY_DISH_ID] = flags.selectedDishId
+                savedStateHandle[KEY_MATRIX_DISH_ID] = flags.selectedMatrixDishId
+                savedStateHandle[KEY_CATEGORY] = flags.selectedCategoryFilter
+                savedStateHandle[KEY_QUERY] = flags.searchQuery
+            }
+        }
         viewModelScope.launch {
             kitchenRepository.ensureSeededIfFirstLaunch()
             localFlags.update { it.copy(seeded = true) }
@@ -370,14 +383,39 @@ class PlateMarginViewModel(
         private val cloudSyncRepository: CloudSyncRepository,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        override fun <T : ViewModel> create(
+            modelClass: Class<T>,
+            extras: CreationExtras,
+        ): T {
             return PlateMarginViewModel(
                 kitchenRepository = kitchenRepository,
                 preferencesRepository = preferencesRepository,
                 entitlementRepository = entitlementRepository,
                 invoiceParserRepository = invoiceParserRepository,
                 cloudSyncRepository = cloudSyncRepository,
+                savedStateHandle = extras.createSavedStateHandle(),
             ) as T
+        }
+    }
+
+    companion object {
+        private const val KEY_DEST = "dest"
+        private const val KEY_DISH_ID = "dish_id"
+        private const val KEY_MATRIX_DISH_ID = "matrix_dish_id"
+        private const val KEY_CATEGORY = "category"
+        private const val KEY_QUERY = "query"
+
+        private fun restoreLocalFlags(handle: SavedStateHandle): LocalUiFlags {
+            val destName = handle.get<String>(KEY_DEST)
+            val dest = KitchenDestination.entries.firstOrNull { it.name == destName }
+                ?: KitchenDestination.COST_TREE
+            return LocalUiFlags(
+                activeDestination = dest,
+                selectedDishId = handle.get<String>(KEY_DISH_ID),
+                selectedMatrixDishId = handle.get<String>(KEY_MATRIX_DISH_ID),
+                selectedCategoryFilter = handle.get<String>(KEY_CATEGORY) ?: "All",
+                searchQuery = handle.get<String>(KEY_QUERY).orEmpty(),
+            )
         }
     }
 }

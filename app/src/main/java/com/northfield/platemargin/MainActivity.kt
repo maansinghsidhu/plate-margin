@@ -1,7 +1,9 @@
 package com.northfield.platemargin
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.ImageDecoder
+import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -10,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.core.graphics.createBitmap
 import com.northfield.platemargin.ui.PlateMarginRoot
 import com.northfield.platemargin.ui.state.KitchenAction
 import com.northfield.platemargin.ui.state.KitchenDestination
@@ -30,7 +33,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        handleInboundIntent(intent)
+        if (savedInstanceState == null) {
+            handleInboundIntent(intent)
+        }
         setContent {
             PlateMarginRoot(viewModel = viewModel)
         }
@@ -79,25 +84,51 @@ class MainActivity : ComponentActivity() {
             intent.getParcelableExtra(Intent.EXTRA_STREAM)
         }
 
-        if (mime.startsWith("image/") && streamUri != null) {
-            runCatching {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, streamUri))
+        when {
+            mime.startsWith("image/") && streamUri != null -> {
+                runCatching {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, streamUri))
+                    } else {
+                        MediaStore.Images.Media.getBitmap(contentResolver, streamUri)
+                    }
+                }.onSuccess { bmp -> viewModel.onAction(KitchenAction.HandleSharedInvoiceImage(bmp)) }
+            }
+
+            mime == "application/pdf" && streamUri != null -> {
+                val rendered = renderPdfFirstPage(streamUri)
+                if (rendered != null) {
+                    viewModel.onAction(KitchenAction.HandleSharedInvoiceImage(rendered))
                 } else {
-                    MediaStore.Images.Media.getBitmap(contentResolver, streamUri)
+                    viewModel.onAction(KitchenAction.Navigate(KitchenDestination.PANTRY))
+                    viewModel.onAction(KitchenAction.ShowInvoiceParser(true))
+                    viewModel.onAction(KitchenAction.PostMessage("Could not decode PDF page; paste invoice text."))
                 }
-            }.onSuccess { bmp -> viewModel.onAction(KitchenAction.HandleSharedInvoiceImage(bmp)) }
-            return
-        }
+            }
 
-        if (streamUri != null) {
-            readTextFromUri(streamUri)?.let { viewModel.onAction(KitchenAction.HandleSharedCsv(it)) }
-            return
-        }
+            streamUri != null -> {
+                readTextFromUri(streamUri)?.let { viewModel.onAction(KitchenAction.HandleSharedCsv(it)) }
+            }
 
-        if (!extraText.isNullOrBlank()) {
-            viewModel.onAction(KitchenAction.HandleSharedCsv(extraText))
+            !extraText.isNullOrBlank() -> {
+                viewModel.onAction(KitchenAction.HandleSharedCsv(extraText))
+            }
         }
+    }
+
+    private fun renderPdfFirstPage(uri: Uri): Bitmap? {
+        return runCatching {
+            contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+                PdfRenderer(pfd).use { renderer ->
+                    if (renderer.pageCount <= 0) return@use null
+                    renderer.openPage(0).use { page ->
+                        val bitmap = createBitmap(page.width.coerceAtLeast(1), page.height.coerceAtLeast(1))
+                        page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        bitmap
+                    }
+                }
+            }
+        }.getOrNull()
     }
 
     private fun readTextFromUri(uri: Uri): String? {

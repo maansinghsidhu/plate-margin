@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -39,14 +40,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.northfield.platemargin.R
@@ -400,6 +404,7 @@ private fun EmptyDishesCard(onAddDish: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun NewDishDialog(
     ingredients: List<VendorIngredient>,
@@ -409,16 +414,17 @@ private fun NewDishDialog(
     onDismiss: () -> Unit,
     onSave: (MenuDish) -> Unit,
 ) {
-    var name by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("Mains") }
-    var priceText by remember { mutableStateOf("24.00") }
-    var weeklySoldText by remember { mutableStateOf("55") }
-    var qtyText by remember { mutableStateOf("180") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("Mains") }
+    var priceText by rememberSaveable { mutableStateOf("24.00") }
+    var weeklySoldText by rememberSaveable { mutableStateOf("55") }
+    var qtyText by rememberSaveable { mutableStateOf("180") }
     val defaultIng = ingredients.firstOrNull()
     val defaultSub = subRecipes.firstOrNull()
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text("New Dish Cost Ticket") },
         text = {
             NewDishFields(
@@ -470,7 +476,10 @@ private fun NewDishFields(
     qtyText: String,
     onQtyChange: (String) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         OutlinedTextField(
             value = name,
             onValueChange = onNameChange,
