@@ -40,21 +40,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.northfield.platemargin.BuildConfig
 import com.northfield.platemargin.R
+import com.northfield.platemargin.ui.state.KitchenAction
 import com.northfield.platemargin.ui.state.PlateMarginUiState
-import com.northfield.platemargin.ui.state.PlateMarginViewModel
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun KitchenSettingsScreen(
     state: PlateMarginUiState,
-    viewModel: PlateMarginViewModel,
+    onAction: (KitchenAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
-    var kitchenNameInput by remember(state.preferences.kitchenName) {
-        mutableStateOf(state.preferences.kitchenName)
-    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -68,123 +64,125 @@ fun KitchenSettingsScreen(
                 modifier = Modifier.semantics { heading() },
             )
         }
-
         item {
             ProMembershipCard(
                 state = state,
-                onOpenPaywall = { viewModel.setShowPaywall(true) },
-                onToggleProPreview = { viewModel.setProPreviewEnabled(it) },
-                onRestorePurchases = { viewModel.restorePurchases() },
+                onOpenPaywall = { onAction(KitchenAction.ShowPaywall(true)) },
+                onToggleProPreview = { onAction(KitchenAction.SetProPreview(it)) },
+                onRestorePurchases = { onAction(KitchenAction.RestorePurchases) },
             )
         }
-
         item {
             CloudSyncCard(
                 state = state,
-                onSignIn = { if (activity != null) viewModel.signInWithGoogle(activity) },
-                onSignOut = { viewModel.signOut() },
-                onSyncNow = { viewModel.syncNow() },
+                onSignIn = { if (activity != null) onAction(KitchenAction.SignInGoogle(activity)) },
+                onSignOut = { onAction(KitchenAction.SignOut) },
+                onSyncNow = { onAction(KitchenAction.SyncNow) },
             )
         }
-
         item {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
+            KitchenDefaultsCard(state = state, onAction = onAction)
+        }
+        item {
+            DataAndLegalCard(
+                onResetSample = { onAction(KitchenAction.ResetSampleCatalog) },
+                onOpenPrivacy = {
+                    runCatching {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_POLICY_URL)))
+                    }
+                },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun KitchenDefaultsCard(
+    state: PlateMarginUiState,
+    onAction: (KitchenAction) -> Unit,
+) {
+    var kitchenNameInput by remember(state.preferences.kitchenName) {
+        mutableStateOf(state.preferences.kitchenName)
+    }
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Kitchen Defaults & Theme", style = MaterialTheme.typography.titleMedium)
+            OutlinedTextField(
+                value = kitchenNameInput,
+                onValueChange = { kitchenNameInput = it },
+                label = { Text("Kitchen / Bakery Name") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = {
+                    onAction(KitchenAction.SetKitchenName(kitchenNameInput))
+                    onAction(KitchenAction.PostMessage("Saved kitchen name."))
+                },
+                modifier = Modifier.heightIn(min = 48.dp),
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text("Kitchen Defaults & Theme", style = MaterialTheme.typography.titleMedium)
-                    OutlinedTextField(
-                        value = kitchenNameInput,
-                        onValueChange = { kitchenNameInput = it },
-                        label = { Text("Kitchen / Bakery Name") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Button(
-                        onClick = {
-                            viewModel.setKitchenName(kitchenNameInput)
-                            viewModel.postMessage("Saved kitchen name.")
-                        },
+                Text("Save Kitchen Name")
+            }
+            Text("Currency Symbol", style = MaterialTheme.typography.bodySmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("$", "£", "€", "¥").forEach { sym ->
+                    FilterChip(
+                        selected = state.preferences.currencySymbol == sym,
+                        onClick = { onAction(KitchenAction.SetCurrencySymbol(sym)) },
+                        label = { Text(sym) },
                         modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text("Save Kitchen Name")
-                    }
-                    Text("Currency Symbol", style = MaterialTheme.typography.bodySmall)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("$", "£", "€", "¥").forEach { sym ->
-                            FilterChip(
-                                selected = state.preferences.currencySymbol == sym,
-                                onClick = { viewModel.setCurrencySymbol(sym) },
-                                label = { Text(sym) },
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            )
-                        }
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Material You Dynamic Color", style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                text = "Blend system wallpaper tones instead of Bistro palette",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Switch(
-                            checked = state.preferences.useDynamicColor,
-                            onCheckedChange = { viewModel.setUseDynamicColor(it) },
-                        )
-                    }
+                    )
                 }
             }
-        }
-
-        item {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text("Data & Legal", style = MaterialTheme.typography.titleMedium)
-                    OutlinedButton(
-                        onClick = { viewModel.resetSampleCatalog() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp),
-                    ) {
-                        Text("Reset Sample Bistro Catalog")
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_POLICY_URL)),
-                                )
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp),
-                    ) {
-                        Text(stringResource(R.string.privacy_policy_label))
-                    }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Material You Dynamic Color", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text = "Blend system wallpaper tones instead of Bistro palette",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
+                Switch(
+                    checked = state.preferences.useDynamicColor,
+                    onCheckedChange = { onAction(KitchenAction.SetDynamicColor(it)) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DataAndLegalCard(
+    onResetSample: () -> Unit,
+    onOpenPrivacy: () -> Unit,
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Data & Legal", style = MaterialTheme.typography.titleMedium)
+            OutlinedButton(onClick = onResetSample, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text("Reset Sample Bistro Catalog")
+            }
+            OutlinedButton(onClick = onOpenPrivacy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.privacy_policy_label))
             }
         }
     }
@@ -199,6 +197,14 @@ private fun ProMembershipCard(
     onRestorePurchases: () -> Unit,
 ) {
     val ent = state.entitlement
+    val statusText = when {
+        ent.hasPlayPro -> "Unlocked via Google Play (${ent.activeProductId ?: "Pro"})."
+        ent.isProPreviewEnabled -> "Unlocked via QA / Offline Pro Preview."
+        else ->
+            "Free tier includes full offline cost trees & CSV export. " +
+                "Upgrade for Gemini invoice OCR, PDFs, and cloud sync."
+    }
+
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = RoundedCornerShape(16.dp),
@@ -206,20 +212,13 @@ private fun ProMembershipCard(
             .fillMaxWidth()
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 text = if (ent.isPro) "PlateMargin Pro Active" else "PlateMargin Free Tier",
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                text = when {
-                    ent.hasPlayPro -> "Unlocked via Google Play (${ent.activeProductId ?: "Pro"})."
-                    ent.isProPreviewEnabled -> "Unlocked via QA / Offline Pro Preview."
-                    else -> "Free tier includes full offline cost trees & CSV export. Upgrade for Gemini invoice OCR, PDFs, and cloud sync."
-                },
+                text = statusText,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -229,16 +228,11 @@ private fun ProMembershipCard(
             ) {
                 Button(
                     onClick = onOpenPaywall,
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_open_paywall"),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_open_paywall"),
                 ) {
                     Text(if (ent.isPro) "Manage Pro Plans" else stringResource(R.string.action_upgrade_pro))
                 }
-                OutlinedButton(
-                    onClick = onRestorePurchases,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
+                OutlinedButton(onClick = onRestorePurchases, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.action_restore_purchases))
                 }
             }
@@ -281,10 +275,7 @@ private fun CloudSyncCard(
             .fillMaxWidth()
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Optional Cloud Kitchen Sync", style = MaterialTheme.typography.titleMedium)
             Text(
                 text = sync.statusMessage ?: if (sync.isSignedIn) {
@@ -300,10 +291,7 @@ private fun CloudSyncCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (!sync.isSignedIn) {
-                    OutlinedButton(
-                        onClick = onSignIn,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
+                    OutlinedButton(onClick = onSignIn, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(stringResource(R.string.action_sign_in_google))
                     }
                 } else {
@@ -314,10 +302,7 @@ private fun CloudSyncCard(
                     ) {
                         Text(stringResource(R.string.action_sync_now))
                     }
-                    OutlinedButton(
-                        onClick = onSignOut,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
+                    OutlinedButton(onClick = onSignOut, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(stringResource(R.string.action_sign_out))
                     }
                 }

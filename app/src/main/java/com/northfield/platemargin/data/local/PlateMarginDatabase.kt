@@ -18,7 +18,8 @@ import androidx.room.TypeConverters
 )
 @TypeConverters(RoomConverters::class)
 abstract class PlateMarginDatabase : RoomDatabase() {
-    abstract fun kitchenDao(): KitchenDao
+    abstract fun ingredientDao(): IngredientDao
+    abstract fun recipeDao(): RecipeDao
 
     companion object {
         fun build(context: Context): PlateMarginDatabase {

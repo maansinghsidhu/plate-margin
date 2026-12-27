@@ -50,33 +50,7 @@ fun ProPaywallSheet(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.paywall_title),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = stringResource(R.string.paywall_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            if (entitlement.isPendingPurchase) {
-                Text(
-                    text = "Pending purchase detected. Pro unlocks automatically once Play settles payment.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(10.dp))
-                        .padding(10.dp),
-                )
-            }
-
-            ProBenefitRow("Gemini 2.5 Flash vendor invoice OCR & price-spike alerts")
-            ProBenefitRow("Branded chef & catering quote PDF report exporter")
-            ProBenefitRow("Multi-kitchen team sync & cloud backup (Named Firestore)")
-
+            PaywallHeroHeader(entitlement = entitlement)
             entitlement.plans.forEach { plan ->
                 PlanOptionCard(
                     plan = plan,
@@ -84,45 +58,19 @@ fun ProPaywallSheet(
                     onClick = { onSelectPlan(plan.productId) },
                 )
             }
-
             OutlinedButton(
                 onClick = onRestorePurchases,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag("btn_restore_purchases"),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_restore_purchases"),
             ) {
                 Text(stringResource(R.string.action_restore_purchases))
             }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp))
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("QA / Offline Pro Preview", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        text = "Test Pro invoice OCR & PDF export offline",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = entitlement.isProPreviewEnabled,
-                    onCheckedChange = onToggleProPreview,
-                    modifier = Modifier.testTag("switch_paywall_pro_preview"),
-                )
-            }
-
+            PaywallPreviewToggleRow(
+                enabled = entitlement.isProPreviewEnabled,
+                onToggle = onToggleProPreview,
+            )
             TextButton(
                 onClick = onDismiss,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .heightIn(min = 48.dp),
+                modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
             ) {
                 Text("Continue Free")
             }
@@ -131,12 +79,68 @@ fun ProPaywallSheet(
 }
 
 @Composable
-private fun ProBenefitRow(text: String) {
-    Text(
-        text = "• $text",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
+private fun PaywallHeroHeader(entitlement: EntitlementState) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.paywall_title),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = stringResource(R.string.paywall_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (entitlement.isPendingPurchase) {
+            Text(
+                text = "Pending purchase detected. Pro unlocks automatically once Play settles payment.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(10.dp))
+                    .padding(10.dp),
+            )
+        }
+        Text(
+            text = "• Gemini 2.5 Flash vendor invoice OCR & price-spike alerts",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text("• Branded chef & catering quote PDF report exporter", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = "• Multi-kitchen team sync & cloud backup (Named Firestore)",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@Composable
+private fun PaywallPreviewToggleRow(
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp))
+            .padding(12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text("QA / Offline Pro Preview", style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = "Test Pro invoice OCR & PDF export offline",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = enabled,
+            onCheckedChange = onToggle,
+            modifier = Modifier.testTag("switch_paywall_pro_preview"),
+        )
+    }
 }
 
 @Composable
@@ -191,10 +195,7 @@ private fun PlanOptionCard(
         }
         Button(
             onClick = onClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 6.dp)
-                .heightIn(min = 48.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 48.dp),
         ) {
             Text(if (isActive) "Active Plan" else "Select ${plan.title}")
         }

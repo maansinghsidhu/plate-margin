@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -41,6 +42,7 @@ import com.northfield.platemargin.ui.screens.CostTreeScreen
 import com.northfield.platemargin.ui.screens.KitchenSettingsScreen
 import com.northfield.platemargin.ui.screens.MenuMatrixScreen
 import com.northfield.platemargin.ui.screens.VendorPantryScreen
+import com.northfield.platemargin.ui.state.KitchenAction
 import com.northfield.platemargin.ui.state.KitchenDestination
 import com.northfield.platemargin.ui.state.PlateMarginUiState
 import com.northfield.platemargin.ui.state.PlateMarginViewModel
@@ -54,19 +56,18 @@ fun PlateMarginRoot(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = LocalContext.current as? Activity
     val isExpandedWidth = LocalConfiguration.current.screenWidthDp >= 600
 
     BackHandler(enabled = state.selectedDishId != null) {
-        viewModel.closeDishTree()
+        viewModel.onAction(KitchenAction.CloseDishTree)
     }
 
     LaunchedEffect(state.snackbarMessage) {
         val msg = state.snackbarMessage
         if (!msg.isNullOrBlank()) {
             snackbarHostState.showSnackbar(msg)
-            viewModel.clearMessage()
+            viewModel.onAction(KitchenAction.ClearMessage)
         }
     }
 
@@ -81,7 +82,7 @@ fun PlateMarginRoot(
                 if (!isExpandedWidth) {
                     PlateMarginBottomBar(
                         active = state.activeDestination,
-                        onNavigate = { viewModel.navigateTo(it) },
+                        onNavigate = { viewModel.onAction(KitchenAction.Navigate(it)) },
                     )
                 }
             },
@@ -94,11 +95,11 @@ fun PlateMarginRoot(
                 if (isExpandedWidth) {
                     PlateMarginRail(
                         active = state.activeDestination,
-                        onNavigate = { viewModel.navigateTo(it) },
+                        onNavigate = { viewModel.onAction(KitchenAction.Navigate(it)) },
                     )
                 }
                 Box(modifier = Modifier.weight(1f)) {
-                    DestinationContent(state = state, viewModel = viewModel)
+                    DestinationContent(state = state, onAction = viewModel::onAction)
                 }
             }
         }
@@ -106,16 +107,16 @@ fun PlateMarginRoot(
         if (state.showPaywall) {
             ProPaywallSheet(
                 entitlement = state.entitlement,
-                onDismiss = { viewModel.setShowPaywall(false) },
+                onDismiss = { viewModel.onAction(KitchenAction.ShowPaywall(false)) },
                 onSelectPlan = { productId ->
                     if (activity != null) {
-                        viewModel.purchaseProPlan(activity, productId)
+                        viewModel.onAction(KitchenAction.PurchaseProPlan(activity, productId))
                     } else {
-                        viewModel.postMessage("Unable to launch Play Billing without an Activity.")
+                        viewModel.onAction(KitchenAction.PostMessage("Play Billing requires an active screen."))
                     }
                 },
-                onRestorePurchases = { viewModel.restorePurchases() },
-                onToggleProPreview = { viewModel.setProPreviewEnabled(it) },
+                onRestorePurchases = { viewModel.onAction(KitchenAction.RestorePurchases) },
+                onToggleProPreview = { viewModel.onAction(KitchenAction.SetProPreview(it)) },
             )
         }
     }
@@ -124,13 +125,13 @@ fun PlateMarginRoot(
 @Composable
 private fun DestinationContent(
     state: PlateMarginUiState,
-    viewModel: PlateMarginViewModel,
+    onAction: (KitchenAction) -> Unit,
 ) {
     when (state.activeDestination) {
-        KitchenDestination.COST_TREE -> CostTreeScreen(state = state, viewModel = viewModel)
-        KitchenDestination.MATRIX -> MenuMatrixScreen(state = state, viewModel = viewModel)
-        KitchenDestination.PANTRY -> VendorPantryScreen(state = state, viewModel = viewModel)
-        KitchenDestination.STUDIO -> KitchenSettingsScreen(state = state, viewModel = viewModel)
+        KitchenDestination.COST_TREE -> CostTreeScreen(state = state, onAction = onAction)
+        KitchenDestination.MATRIX -> MenuMatrixScreen(state = state, onAction = onAction)
+        KitchenDestination.PANTRY -> VendorPantryScreen(state = state, onAction = onAction)
+        KitchenDestination.STUDIO -> KitchenSettingsScreen(state = state, onAction = onAction)
     }
 }
 
@@ -173,7 +174,7 @@ private fun PlateMarginRail(
 private data class NavEntry(
     val destination: KitchenDestination,
     val labelRes: Int,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val icon: ImageVector,
     val tag: String,
 )
 

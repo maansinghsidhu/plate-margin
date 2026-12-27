@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -63,8 +61,8 @@ import com.northfield.platemargin.domain.model.VendorIngredient
 import com.northfield.platemargin.ui.components.DishCostTreeDetailCard
 import com.northfield.platemargin.ui.components.ExportHelper
 import com.northfield.platemargin.ui.components.QuadrantBadge
+import com.northfield.platemargin.ui.state.KitchenAction
 import com.northfield.platemargin.ui.state.PlateMarginUiState
-import com.northfield.platemargin.ui.state.PlateMarginViewModel
 import com.northfield.platemargin.ui.theme.TabularCostStyle
 import java.util.Locale
 import java.util.UUID
@@ -73,7 +71,7 @@ import kotlin.math.roundToLong
 @Composable
 fun CostTreeScreen(
     state: PlateMarginUiState,
-    viewModel: PlateMarginViewModel,
+    onAction: (KitchenAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -83,40 +81,26 @@ fun CostTreeScreen(
         DishDrillDownView(
             summary = selectedSummary,
             currencySymbol = state.preferences.currencySymbol,
-            onBack = { viewModel.closeDishTree() },
-            onUpdateTargetFoodCost = { nextTarget ->
-                viewModel.saveDish(selectedSummary.dish.copy(targetFoodCostPercent = nextTarget))
-            },
-            onApplySuggestedPrice = { suggestedCents ->
-                viewModel.saveDish(selectedSummary.dish.copy(menuPriceCents = suggestedCents))
-                viewModel.postMessage("Updated menu price for ${selectedSummary.dish.name}")
-            },
+            onAction = onAction,
             onShareTicket = {
                 ExportHelper.sharePrepTicket(context, selectedSummary, state.preferences.currencySymbol)
-                    .onFailure { viewModel.postMessage("Unable to open share sheet.") }
+                    .onFailure { onAction(KitchenAction.PostMessage("Unable to open share sheet.")) }
             },
-            onDeleteDish = { viewModel.deleteDish(selectedSummary.dish.id) },
             modifier = modifier,
         )
     } else {
         DishTicketListView(
             state = state,
-            onSelectDish = { viewModel.openDishTree(it) },
-            onFilterCategory = { viewModel.setCategoryFilter(it) },
-            onSearchChange = { viewModel.setSearchQuery(it) },
-            onOpenNewDish = { viewModel.setShowNewDishDialog(true) },
+            onAction = onAction,
             onExportCsv = {
-                val csv = CsvAndReportCodec.exportMatrixCsv(
-                    analysis = state.matrixAnalysis,
-                    currencySymbol = state.preferences.currencySymbol,
-                )
+                val csv = CsvAndReportCodec.exportMatrixCsv(state.matrixAnalysis, state.preferences.currencySymbol)
                 ExportHelper.shareTextFile(
                     context = context,
                     fileName = "platemargin-menu-costs.csv",
                     mimeType = "text/csv",
                     content = csv,
                     chooserTitle = "Export Menu Cost CSV",
-                ).onFailure { viewModel.postMessage("Export failed.") }
+                ).onFailure { onAction(KitchenAction.PostMessage("Export failed.")) }
             },
             onExportPdf = {
                 if (state.entitlement.isPro) {
@@ -126,12 +110,12 @@ fun CostTreeScreen(
                         currencySymbol = state.preferences.currencySymbol,
                         kitchenName = state.preferences.kitchenName,
                     ).onSuccess {
-                        viewModel.postMessage("Generated branded PDF menu report.")
+                        onAction(KitchenAction.PostMessage("Generated branded PDF menu report."))
                     }.onFailure {
-                        viewModel.postMessage("PDF generation failed.")
+                        onAction(KitchenAction.PostMessage("PDF generation failed."))
                     }
                 } else {
-                    viewModel.setShowPaywall(true)
+                    onAction(KitchenAction.ShowPaywall(true))
                 }
             },
             modifier = modifier,
@@ -144,8 +128,8 @@ fun CostTreeScreen(
             subRecipes = state.subRecipes,
             defaultTargetFoodCost = state.preferences.defaultTargetFoodCostPercent,
             defaultQFactor = state.preferences.defaultQFactorPercent,
-            onDismiss = { viewModel.setShowNewDishDialog(false) },
-            onSave = { viewModel.saveDish(it) },
+            onDismiss = { onAction(KitchenAction.ShowNewDishDialog(false)) },
+            onSave = { onAction(KitchenAction.SaveDish(it)) },
         )
     }
 }
@@ -154,11 +138,8 @@ fun CostTreeScreen(
 private fun DishDrillDownView(
     summary: DishCostSummary,
     currencySymbol: String,
-    onBack: () -> Unit,
-    onUpdateTargetFoodCost: (Double) -> Unit,
-    onApplySuggestedPrice: (Long) -> Unit,
+    onAction: (KitchenAction) -> Unit,
     onShareTicket: () -> Unit,
-    onDeleteDish: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -167,18 +148,12 @@ private fun DishDrillDownView(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 IconButton(
-                    onClick = onBack,
+                    onClick = { onAction(KitchenAction.CloseDishTree) },
                     modifier = Modifier.testTag("btn_back_cost_tree"),
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back),
-                    )
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                 }
                 Text(
                     text = "Dish Cost Ticket",
@@ -191,23 +166,24 @@ private fun DishDrillDownView(
             DishCostTreeDetailCard(
                 summary = summary,
                 currencySymbol = currencySymbol,
-                onUpdateTargetFoodCost = onUpdateTargetFoodCost,
-                onApplySuggestedPrice = onApplySuggestedPrice,
+                onUpdateTargetFoodCost = {
+                    onAction(KitchenAction.SaveDish(summary.dish.copy(targetFoodCostPercent = it)))
+                },
+                onApplySuggestedPrice = { suggested ->
+                    onAction(KitchenAction.SaveDish(summary.dish.copy(menuPriceCents = suggested)))
+                    onAction(KitchenAction.PostMessage("Updated menu price for ${summary.dish.name}"))
+                },
                 onShareTicket = onShareTicket,
-                onDeleteDish = onDeleteDish,
+                onDeleteDish = { onAction(KitchenAction.DeleteDish(summary.dish.id)) },
             )
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DishTicketListView(
     state: PlateMarginUiState,
-    onSelectDish: (String) -> Unit,
-    onFilterCategory: (String) -> Unit,
-    onSearchChange: (String) -> Unit,
-    onOpenNewDish: () -> Unit,
+    onAction: (KitchenAction) -> Unit,
     onExportCsv: () -> Unit,
     onExportPdf: () -> Unit,
     modifier: Modifier = Modifier,
@@ -224,58 +200,44 @@ private fun DishTicketListView(
     ) {
         item {
             BistroKpiHeaderCard(
-                kitchenName = state.preferences.kitchenName,
-                avgFoodCostPct = state.matrixAnalysis.averageFoodCostPercent,
-                weeklyProfitCents = state.matrixAnalysis.totalWeeklyProfitCents,
-                dishCount = state.matrixAnalysis.summaries.size,
-                currencySymbol = symbol,
-                isPro = state.entitlement.isPro,
-                onAddDish = onOpenNewDish,
+                state = state,
+                onAddDish = { onAction(KitchenAction.ShowNewDishDialog(true)) },
                 onExportCsv = onExportCsv,
                 onExportPdf = onExportPdf,
             )
         }
-
         item {
             OutlinedTextField(
                 value = state.searchQuery,
-                onValueChange = onSearchChange,
+                onValueChange = { onAction(KitchenAction.SearchQuery(it)) },
                 label = { Text("Search dishes or categories") },
                 singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("input_search_dishes"),
+                modifier = Modifier.fillMaxWidth().testTag("input_search_dishes"),
             )
         }
-
         item {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 categories.forEach { cat ->
                     FilterChip(
                         selected = state.selectedCategoryFilter == cat,
-                        onClick = { onFilterCategory(cat) },
+                        onClick = { onAction(KitchenAction.FilterCategory(cat)) },
                         label = { Text(cat) },
                         modifier = Modifier.heightIn(min = 48.dp),
                     )
                 }
             }
         }
-
         if (state.filteredSummaries.isEmpty()) {
-            item {
-                EmptyDishesCard(onAddDish = onOpenNewDish)
-            }
+            item { EmptyDishesCard(onAddDish = { onAction(KitchenAction.ShowNewDishDialog(true)) }) }
         } else {
             items(state.filteredSummaries, key = { it.dish.id }) { summary ->
                 DishTicketCard(
                     summary = summary,
                     currencySymbol = symbol,
-                    onClick = { onSelectDish(summary.dish.id) },
+                    onClick = { onAction(KitchenAction.OpenDishTree(summary.dish.id)) },
                 )
             }
         }
@@ -285,16 +247,12 @@ private fun DishTicketListView(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BistroKpiHeaderCard(
-    kitchenName: String,
-    avgFoodCostPct: Double,
-    weeklyProfitCents: Long,
-    dishCount: Int,
-    currencySymbol: String,
-    isPro: Boolean,
+    state: PlateMarginUiState,
     onAddDish: () -> Unit,
     onExportCsv: () -> Unit,
     onExportPdf: () -> Unit,
 ) {
+    val symbol = state.preferences.currencySymbol
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = RoundedCornerShape(16.dp),
@@ -302,12 +260,9 @@ private fun BistroKpiHeaderCard(
             .fillMaxWidth()
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = kitchenName,
+                text = state.preferences.kitchenName,
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.semantics { heading() },
             )
@@ -318,52 +273,46 @@ private fun BistroKpiHeaderCard(
                 Column {
                     Text("Avg Food Cost", style = MaterialTheme.typography.bodySmall)
                     Text(
-                        text = String.format(Locale.US, "%.1f%%", avgFoodCostPct),
+                        text = String.format(Locale.US, "%.1f%%", state.matrixAnalysis.averageFoodCostPercent),
                         style = TabularCostStyle,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
                 Column {
                     Text("Weekly Gross Profit", style = MaterialTheme.typography.bodySmall)
+                    val profitFormatted = CsvAndReportCodec.formatMoneyValue(
+                        state.matrixAnalysis.totalWeeklyProfitCents,
+                    )
                     Text(
-                        text = "$currencySymbol${CsvAndReportCodec.formatMoneyValue(weeklyProfitCents)}",
+                        text = "$symbol$profitFormatted",
                         style = TabularCostStyle,
                     )
                 }
                 Column {
                     Text("Dishes", style = MaterialTheme.typography.bodySmall)
-                    Text(text = dishCount.toString(), style = TabularCostStyle)
+                    Text(text = state.matrixAnalysis.summaries.size.toString(), style = TabularCostStyle)
                 }
             }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(
-                    onClick = onAddDish,
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_add_dish"),
-                ) {
+                Button(onClick = onAddDish, modifier = Modifier.heightIn(min = 48.dp).testTag("btn_add_dish")) {
                     Icon(Icons.Default.Add, contentDescription = null)
                     Text(" Add Dish")
                 }
                 OutlinedButton(
                     onClick = onExportCsv,
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_export_csv"),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_csv"),
                 ) {
                     Text("CSV")
                 }
                 OutlinedButton(
                     onClick = onExportPdf,
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_export_pdf"),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_pdf"),
                 ) {
                     Icon(Icons.Default.PictureAsPdf, contentDescription = null)
-                    Text(if (isPro) " PDF" else " PDF (Pro)")
+                    Text(if (state.entitlement.isPro) " PDF" else " PDF (Pro)")
                 }
             }
         }
@@ -385,20 +334,14 @@ private fun DishTicketCard(
             .clickable(onClick = onClick)
             .testTag("card_dish_${summary.dish.id}"),
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = summary.dish.name,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+                    Text(summary.dish.name, style = MaterialTheme.typography.titleMedium)
                     Text(
                         text = "${summary.dish.menuCategory} · ${summary.dish.weeklyUnitsSold}/wk",
                         style = MaterialTheme.typography.bodySmall,
@@ -407,10 +350,7 @@ private fun DishTicketCard(
                 }
                 QuadrantBadge(quadrant = summary.quadrant)
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     text = "Cost $currencySymbol${CsvAndReportCodec.formatMoneyValue(summary.totalPlateCostCents)}",
                     style = MaterialTheme.typography.labelMedium,
@@ -444,19 +384,13 @@ private fun EmptyDishesCard(onAddDish: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            text = stringResource(R.string.empty_dishes_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        Text(stringResource(R.string.empty_dishes_title), style = MaterialTheme.typography.titleMedium)
         Text(
             text = stringResource(R.string.empty_dishes_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Button(
-            onClick = onAddDish,
-            modifier = Modifier.heightIn(min = 48.dp),
-        ) {
+        Button(onClick = onAddDish, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(stringResource(R.string.action_add_dish))
         }
     }
@@ -483,98 +417,146 @@ private fun NewDishDialog(
         onDismissRequest = onDismiss,
         title = { Text("New Dish Cost Ticket") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Dish name") },
-                    singleLine = true,
-                    modifier = Modifier.testTag("input_new_dish_name"),
-                )
-                OutlinedTextField(
-                    value = category,
-                    onValueChange = { category = it },
-                    label = { Text("Category") },
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    value = priceText,
-                    onValueChange = { priceText = it },
-                    label = { Text("Menu price") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier.testTag("input_new_dish_price"),
-                )
-                OutlinedTextField(
-                    value = weeklySoldText,
-                    onValueChange = { weeklySoldText = it },
-                    label = { Text("Weekly units sold") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                )
-                if (defaultIng != null) {
-                    OutlinedTextField(
-                        value = qtyText,
-                        onValueChange = { qtyText = it },
-                        label = { Text("${defaultIng.name} portion (g)") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                    )
-                }
-            }
+            NewDishFields(
+                name = name,
+                onNameChange = { name = it },
+                category = category,
+                onCategoryChange = { category = it },
+                priceText = priceText,
+                onPriceChange = { priceText = it },
+                weeklySoldText = weeklySoldText,
+                onWeeklySoldChange = { weeklySoldText = it },
+                defaultIngName = defaultIng?.name,
+                qtyText = qtyText,
+                onQtyChange = { qtyText = it },
+            )
         },
         confirmButton = {
             Button(
                 onClick = {
-                    val priceCents = ((priceText.toDoubleOrNull() ?: 20.0) * 100.0).roundToLong().coerceAtLeast(100L)
-                    val sold = (weeklySoldText.toIntOrNull() ?: 40).coerceAtLeast(1)
-                    val qty = (qtyText.toDoubleOrNull() ?: 150.0).coerceAtLeast(1.0)
-                    val comps = buildList {
-                        if (defaultIng != null) {
-                            add(
-                                RecipeComponent(
-                                    id = "rc_${UUID.randomUUID().toString().take(6)}",
-                                    targetType = ComponentTargetType.INGREDIENT,
-                                    targetId = defaultIng.id,
-                                    quantity = qty,
-                                    unit = PurchaseUnit.G,
-                                ),
-                            )
-                        }
-                        if (defaultSub != null) {
-                            add(
-                                RecipeComponent(
-                                    id = "rc_${UUID.randomUUID().toString().take(6)}",
-                                    targetType = ComponentTargetType.SUB_RECIPE,
-                                    targetId = defaultSub.id,
-                                    quantity = 1.0,
-                                    unit = defaultSub.yieldUnit,
-                                ),
-                            )
-                        }
-                    }
-                    onSave(
-                        MenuDish(
-                            id = "dish_${UUID.randomUUID().toString().take(8)}",
-                            name = name.trim().ifBlank { "Chef Special" },
-                            menuCategory = category.trim().ifBlank { "Mains" },
-                            menuPriceCents = priceCents,
-                            targetFoodCostPercent = defaultTargetFoodCost,
-                            weeklyUnitsSold = sold,
-                            qFactorPercent = defaultQFactor,
-                            components = comps,
-                        ),
+                    val dish = buildNewDish(
+                        name = name,
+                        category = category,
+                        priceText = priceText,
+                        weeklySoldText = weeklySoldText,
+                        qtyText = qtyText,
+                        defaultIng = defaultIng,
+                        defaultSub = defaultSub,
+                        defaultTargetFoodCost = defaultTargetFoodCost,
+                        defaultQFactor = defaultQFactor,
                     )
+                    onSave(dish)
                 },
                 modifier = Modifier.testTag("btn_confirm_new_dish"),
             ) {
                 Text(stringResource(R.string.action_save))
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun NewDishFields(
+    name: String,
+    onNameChange: (String) -> Unit,
+    category: String,
+    onCategoryChange: (String) -> Unit,
+    priceText: String,
+    onPriceChange: (String) -> Unit,
+    weeklySoldText: String,
+    onWeeklySoldChange: (String) -> Unit,
+    defaultIngName: String?,
+    qtyText: String,
+    onQtyChange: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = onNameChange,
+            label = { Text("Dish name") },
+            singleLine = true,
+            modifier = Modifier.testTag("input_new_dish_name"),
+        )
+        OutlinedTextField(
+            value = category,
+            onValueChange = onCategoryChange,
+            label = { Text("Category") },
+            singleLine = true,
+        )
+        OutlinedTextField(
+            value = priceText,
+            onValueChange = onPriceChange,
+            label = { Text("Menu price") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true,
+            modifier = Modifier.testTag("input_new_dish_price"),
+        )
+        OutlinedTextField(
+            value = weeklySoldText,
+            onValueChange = onWeeklySoldChange,
+            label = { Text("Weekly units sold") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+        )
+        if (defaultIngName != null) {
+            OutlinedTextField(
+                value = qtyText,
+                onValueChange = onQtyChange,
+                label = { Text("$defaultIngName portion (g)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+            )
+        }
+    }
+}
+
+private fun buildNewDish(
+    name: String,
+    category: String,
+    priceText: String,
+    weeklySoldText: String,
+    qtyText: String,
+    defaultIng: VendorIngredient?,
+    defaultSub: SubRecipe?,
+    defaultTargetFoodCost: Double,
+    defaultQFactor: Double,
+): MenuDish {
+    val priceCents = ((priceText.toDoubleOrNull() ?: 20.0) * 100.0).roundToLong().coerceAtLeast(100L)
+    val sold = (weeklySoldText.toIntOrNull() ?: 40).coerceAtLeast(1)
+    val qty = (qtyText.toDoubleOrNull() ?: 150.0).coerceAtLeast(1.0)
+    val comps = buildList {
+        if (defaultIng != null) {
+            add(
+                RecipeComponent(
+                    id = "rc_${UUID.randomUUID().toString().take(6)}",
+                    targetType = ComponentTargetType.INGREDIENT,
+                    targetId = defaultIng.id,
+                    quantity = qty,
+                    unit = PurchaseUnit.G,
+                ),
+            )
+        }
+        if (defaultSub != null) {
+            add(
+                RecipeComponent(
+                    id = "rc_${UUID.randomUUID().toString().take(6)}",
+                    targetType = ComponentTargetType.SUB_RECIPE,
+                    targetId = defaultSub.id,
+                    quantity = 1.0,
+                    unit = defaultSub.yieldUnit,
+                ),
+            )
+        }
+    }
+    return MenuDish(
+        id = "dish_${UUID.randomUUID().toString().take(8)}",
+        name = name.trim().ifBlank { "Chef Special" },
+        menuCategory = category.trim().ifBlank { "Mains" },
+        menuPriceCents = priceCents,
+        targetFoodCostPercent = defaultTargetFoodCost,
+        weeklyUnitsSold = sold,
+        qFactorPercent = defaultQFactor,
+        components = comps,
     )
 }

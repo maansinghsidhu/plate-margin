@@ -35,8 +35,8 @@ import com.northfield.platemargin.domain.model.QuadrantClass
 import com.northfield.platemargin.ui.components.ExportHelper
 import com.northfield.platemargin.ui.components.MenuQuadrantCanvas
 import com.northfield.platemargin.ui.components.QuadrantBadge
+import com.northfield.platemargin.ui.state.KitchenAction
 import com.northfield.platemargin.ui.state.PlateMarginUiState
-import com.northfield.platemargin.ui.state.PlateMarginViewModel
 import com.northfield.platemargin.ui.theme.TabularCostStyle
 import java.util.Locale
 
@@ -44,7 +44,7 @@ import java.util.Locale
 @Composable
 fun MenuMatrixScreen(
     state: PlateMarginUiState,
-    viewModel: PlateMarginViewModel,
+    onAction: (KitchenAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -58,77 +58,27 @@ fun MenuMatrixScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Menu Quadrant Matrix",
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.semantics { heading() },
-                )
-                OutlinedButton(
-                    onClick = {
-                        val csv = CsvAndReportCodec.exportMatrixCsv(analysis, symbol)
-                        ExportHelper.shareTextFile(
-                            context = context,
-                            fileName = "platemargin-matrix.csv",
-                            mimeType = "text/csv",
-                            content = csv,
-                            chooserTitle = "Export Menu Matrix CSV",
-                        ).onFailure { viewModel.postMessage("Export failed.") }
-                    },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text("Export CSV")
-                }
-            }
+            MatrixHeaderRow(
+                onExportCsv = {
+                    val csv = CsvAndReportCodec.exportMatrixCsv(analysis, symbol)
+                    ExportHelper.shareTextFile(
+                        context = context,
+                        fileName = "platemargin-matrix.csv",
+                        mimeType = "text/csv",
+                        content = csv,
+                        chooserTitle = "Export Menu Matrix CSV",
+                    ).onFailure { onAction(KitchenAction.PostMessage("Export failed.")) }
+                },
+            )
         }
-
-        item {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                QuadrantClass.entries.forEach { q ->
-                    val count = state.quadrantCounts[q] ?: 0
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        ),
-                        modifier = Modifier.border(
-                            1.dp,
-                            MaterialTheme.colorScheme.outlineVariant,
-                            RoundedCornerShape(10.dp),
-                        ),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(q.displayName, style = MaterialTheme.typography.bodySmall)
-                            Text(
-                                text = count.toString(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
+        item { QuadrantSummaryPills(quadrantCounts = state.quadrantCounts) }
         item {
             MenuQuadrantCanvas(
                 analysis = analysis,
                 selectedDishId = selected?.dish?.id,
-                onSelectDish = { viewModel.selectMatrixDish(it) },
+                onSelectDish = { onAction(KitchenAction.SelectMatrixDish(it)) },
             )
         }
-
         item {
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -138,23 +88,73 @@ fun MenuMatrixScreen(
                 analysis.summaries.forEach { summary ->
                     FilterChip(
                         selected = summary.dish.id == selected?.dish?.id,
-                        onClick = { viewModel.selectMatrixDish(summary.dish.id) },
+                        onClick = { onAction(KitchenAction.SelectMatrixDish(summary.dish.id)) },
                         label = { Text(summary.dish.name) },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("chip_matrix_${summary.dish.id}"),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("chip_matrix_${summary.dish.id}"),
                     )
                 }
             }
         }
-
         if (selected != null) {
             item {
                 MatrixRecommendationCard(
                     summary = selected,
                     currencySymbol = symbol,
-                    onDrillIntoCostTree = { viewModel.openDishTree(selected.dish.id) },
+                    onDrillIntoCostTree = { onAction(KitchenAction.OpenDishTree(selected.dish.id)) },
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatrixHeaderRow(onExportCsv: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "Menu Quadrant Matrix",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        OutlinedButton(onClick = onExportCsv, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text("Export CSV")
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun QuadrantSummaryPills(quadrantCounts: Map<QuadrantClass, Int>) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        QuadrantClass.entries.forEach { q ->
+            val count = quadrantCounts[q] ?: 0
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.border(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant,
+                    RoundedCornerShape(10.dp),
+                ),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(q.displayName, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        text = count.toString(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
         }
     }
@@ -175,29 +175,20 @@ private fun MatrixRecommendationCard(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .clickable(onClick = onDrillIntoCostTree),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = summary.dish.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f),
-                )
+                Text(summary.dish.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 QuadrantBadge(quadrant = summary.quadrant)
             }
-
             Text(
                 text = summary.quadrant.chefAdvice,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -225,13 +216,9 @@ private fun MatrixRecommendationCard(
                     )
                 }
             }
-
             Button(
                 onClick = onDrillIntoCostTree,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag("btn_drill_into_tree"),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_drill_into_tree"),
             ) {
                 Text("Drill into Cost Tree")
             }

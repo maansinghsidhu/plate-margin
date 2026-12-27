@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
 plugins {
@@ -11,11 +12,12 @@ plugins {
 }
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
-val keystoreProperties = Properties().apply {
-    if (keystorePropertiesFile.exists()) {
-        keystorePropertiesFile.inputStream().use { load(it) }
+val keystoreProperties =
+    Properties().apply {
+        if (keystorePropertiesFile.exists()) {
+            keystorePropertiesFile.inputStream().use { load(it) }
+        }
     }
-}
 
 android {
     namespace = "com.northfield.platemargin"
@@ -44,19 +46,23 @@ android {
         create("release") {
             val envPath = System.getenv("PLAY_KEYSTORE_PATH")
             val propPath = keystoreProperties.getProperty("storeFile")
-            val resolvedFile = when {
-                !envPath.isNullOrBlank() -> file(envPath)
-                !propPath.isNullOrBlank() -> rootProject.file(propPath)
-                else -> null
-            }
+            val resolvedFile =
+                when {
+                    !envPath.isNullOrBlank() -> file(envPath)
+                    !propPath.isNullOrBlank() -> rootProject.file(propPath)
+                    else -> null
+                }
             if (resolvedFile != null && resolvedFile.exists()) {
                 storeFile = resolvedFile
-                storePassword = System.getenv("PLAY_KEYSTORE_PASSWORD")
-                    ?: keystoreProperties.getProperty("storePassword")
-                keyAlias = System.getenv("PLAY_KEY_ALIAS")
-                    ?: keystoreProperties.getProperty("keyAlias")
-                keyPassword = System.getenv("PLAY_KEY_PASSWORD")
-                    ?: keystoreProperties.getProperty("keyPassword")
+                storePassword =
+                    System.getenv("PLAY_KEYSTORE_PASSWORD")
+                        ?: keystoreProperties.getProperty("storePassword")
+                keyAlias =
+                    System.getenv("PLAY_KEY_ALIAS")
+                        ?: keystoreProperties.getProperty("keyAlias")
+                keyPassword =
+                    System.getenv("PLAY_KEY_PASSWORD")
+                        ?: keystoreProperties.getProperty("keyPassword")
             }
         }
     }
@@ -87,10 +93,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
@@ -107,6 +109,12 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 

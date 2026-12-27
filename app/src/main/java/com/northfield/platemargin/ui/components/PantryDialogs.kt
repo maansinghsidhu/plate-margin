@@ -1,5 +1,6 @@
 package com.northfield.platemargin.ui.components
 
+import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.os.Build
 import android.provider.MediaStore
@@ -61,14 +62,11 @@ fun IngredientEditDialog(
     onSave: (VendorIngredient) -> Unit,
 ) {
     var name by remember { mutableStateOf(initial?.name.orEmpty()) }
-    var category by remember { mutableStateOf(initial?.category ?: "Protein") }
     var vendor by remember { mutableStateOf(initial?.vendorName ?: "Local Distributor") }
     var packSizeText by remember { mutableStateOf((initial?.packSize ?: 5.0).toString()) }
     var selectedUnit by remember { mutableStateOf(initial?.purchaseUnit ?: PurchaseUnit.KG) }
     var priceText by remember {
-        mutableStateOf(
-            String.format(Locale.US, "%.2f", (initial?.packPriceCents ?: 4200L) / 100.0),
-        )
+        mutableStateOf(String.format(Locale.US, "%.2f", (initial?.packPriceCents ?: 4200L) / 100.0))
     }
     var yieldText by remember { mutableStateOf((initial?.yieldPercent ?: 85.0).toString()) }
 
@@ -100,20 +98,7 @@ fun IngredientEditDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                 )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    PurchaseUnit.entries.forEach { unit ->
-                        FilterChip(
-                            selected = unit == selectedUnit,
-                            onClick = { selectedUnit = unit },
-                            label = { Text(unit.label) },
-                        )
-                    }
-                }
+                UnitChipStrip(selectedUnit = selectedUnit, onSelect = { selectedUnit = it })
                 OutlinedTextField(
                     value = priceText,
                     onValueChange = { priceText = it },
@@ -125,7 +110,7 @@ fun IngredientEditDialog(
                 OutlinedTextField(
                     value = yieldText,
                     onValueChange = { yieldText = it },
-                    label = { Text("EP Trim/Cook Yield % (1–100)") },
+                    label = { Text("EP Trim/Cook Yield % (1-100)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.testTag("input_ingredient_yield"),
@@ -142,7 +127,7 @@ fun IngredientEditDialog(
                         VendorIngredient(
                             id = initial?.id ?: "ing_${UUID.randomUUID().toString().take(8)}",
                             name = name.trim().ifBlank { "New Ingredient" },
-                            category = category.trim().ifBlank { "Pantry" },
+                            category = initial?.category ?: "Pantry",
                             vendorName = vendor.trim().ifBlank { "Distributor" },
                             packSize = pack,
                             purchaseUnit = selectedUnit,
@@ -161,6 +146,25 @@ fun IngredientEditDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
+}
+
+@Composable
+private fun UnitChipStrip(
+    selectedUnit: PurchaseUnit,
+    onSelect: (PurchaseUnit) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        PurchaseUnit.entries.forEach { unit ->
+            FilterChip(
+                selected = unit == selectedUnit,
+                onClick = { onSelect(unit) },
+                label = { Text(unit.label) },
+            )
+        }
+    }
 }
 
 @Composable
@@ -215,19 +219,17 @@ fun SubRecipeDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val comps = if (firstIng != null) {
+                    val comps = firstIng?.let {
                         listOf(
                             RecipeComponent(
                                 id = "sc_${UUID.randomUUID().toString().take(6)}",
                                 targetType = ComponentTargetType.INGREDIENT,
-                                targetId = firstIng.id,
+                                targetId = it.id,
                                 quantity = (firstIngQtyText.toDoubleOrNull() ?: 250.0).coerceAtLeast(1.0),
                                 unit = PurchaseUnit.G,
                             ),
                         )
-                    } else {
-                        emptyList()
-                    }
+                    }.orEmpty()
                     onSave(
                         SubRecipe(
                             id = "sub_${UUID.randomUUID().toString().take(8)}",
@@ -245,9 +247,7 @@ fun SubRecipeDialog(
                 Text(stringResource(R.string.action_save))
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -269,12 +269,7 @@ fun VendorCsvImportSheet(
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Vendor Price CSV Import", style = MaterialTheme.typography.headlineSmall)
             Text(
                 text = "Paste or share a vendor CSV to update ingredient pack costs across all recipes.",
@@ -287,16 +282,11 @@ fun VendorCsvImportSheet(
                 label = { Text("Vendor CSV data") },
                 minLines = 5,
                 maxLines = 8,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("input_csv_import"),
+                modifier = Modifier.fillMaxWidth().testTag("input_csv_import"),
             )
             Button(
                 onClick = { onImportCsv(csvText) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag("btn_apply_csv_import"),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_apply_csv_import"),
             ) {
                 Text("Apply Vendor Prices")
             }
@@ -312,24 +302,22 @@ fun InvoiceParserSheet(
     parsedResult: ParsedInvoiceResult?,
     onDismiss: () -> Unit,
     onParseTextOrSample: (String) -> Unit,
-    onParseBitmap: (android.graphics.Bitmap) -> Unit,
+    onParseBitmap: (Bitmap) -> Unit,
     onApplyParsedInvoice: () -> Unit,
 ) {
     val context = LocalContext.current
     var invoiceSnippet by remember {
         mutableStateOf(
-            "Dry-Aged Beef Chuck 5kg - \$78.50\nCultured Normandy Butter 2.5kg - \$36.25\nWild Line Sea Bass 3kg - \$89.00",
+            "Dry-Aged Beef Chuck 5kg - \$78.50\n" +
+                "Cultured Normandy Butter 2.5kg - \$36.25\n" +
+                "Wild Line Sea Bass 3kg - \$89.00",
         )
     }
-
-    val photoPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(),
-    ) { uri ->
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    val src = ImageDecoder.createSource(context.contentResolver, uri)
-                    ImageDecoder.decodeBitmap(src)
+                    ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri))
                 } else {
                     MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
                 }
@@ -339,39 +327,30 @@ fun InvoiceParserSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp),
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Gemini 2.5 Flash Invoice OCR", style = MaterialTheme.typography.headlineSmall)
             Text(
-                text = "Pick a distributor invoice photo or parse line items to detect price spikes automatically.",
+                text = "Pick an invoice photo or parse line items to detect price spikes automatically.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
             OutlinedTextField(
                 value = invoiceSnippet,
                 onValueChange = { invoiceSnippet = it },
-                label = { Text("Invoice line items or paste OCR text") },
+                label = { Text("Invoice line items or OCR text") },
                 minLines = 3,
                 maxLines = 6,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("input_invoice_text"),
+                modifier = Modifier.fillMaxWidth().testTag("input_invoice_text"),
             )
-
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OutlinedButton(
                     onClick = {
-                        photoPicker.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                        )
+                        photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
@@ -380,56 +359,53 @@ fun InvoiceParserSheet(
                 Button(
                     onClick = { onParseTextOrSample(invoiceSnippet) },
                     enabled = !isParsing,
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_run_invoice_parse"),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("btn_run_invoice_parse"),
                 ) {
                     Text("Extract Line Items")
                 }
             }
-
             if (isParsing) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CircularProgressIndicator()
                     Text("Analyzing distributor invoice...")
                 }
             }
-
             if (parsedResult != null) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
-                        .padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(parsedResult.vendorName, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        text = parsedResult.note,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    parsedResult.lines.forEach { line ->
-                        val deltaStr = line.inflationPercent?.let {
-                            String.format(Locale.US, " (%+.1f%%)", it)
-                        }.orEmpty()
-                        Text(
-                            text = "• ${line.ingredientName}: $${String.format(Locale.US, "%.2f", line.newPackPriceDollars)}$deltaStr",
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                    Button(
-                        onClick = onApplyParsedInvoice,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .testTag("btn_apply_invoice_updates"),
-                    ) {
-                        Text("Apply Price Updates")
-                    }
-                }
+                ParsedInvoicePreviewCard(parsedResult = parsedResult, onApply = onApplyParsedInvoice)
             }
+        }
+    }
+}
+
+@Composable
+private fun ParsedInvoicePreviewCard(
+    parsedResult: ParsedInvoiceResult,
+    onApply: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(parsedResult.vendorName, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = parsedResult.note,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        parsedResult.lines.forEach { line ->
+            val deltaStr = line.inflationPercent?.let { String.format(Locale.US, " (%+.1f%%)", it) }.orEmpty()
+            val priceStr = String.format(Locale.US, "%.2f", line.newPackPriceDollars)
+            Text("• ${line.ingredientName}: $$priceStr$deltaStr", style = MaterialTheme.typography.labelMedium)
+        }
+        Button(
+            onClick = onApply,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_apply_invoice_updates"),
+        ) {
+            Text("Apply Price Updates")
         }
     }
 }

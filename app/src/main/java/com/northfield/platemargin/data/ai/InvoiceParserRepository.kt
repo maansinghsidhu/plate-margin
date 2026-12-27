@@ -8,13 +8,11 @@ import com.google.firebase.ai.GenerativeBackend
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
-import com.northfield.platemargin.domain.model.PurchaseUnit
 import com.northfield.platemargin.domain.model.VendorIngredient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlin.math.roundToLong
 
 @Serializable
 data class ParsedInvoiceLine(
@@ -56,15 +54,12 @@ class InvoiceParserRepository(private val context: Context) {
             val aiResult = runCatching {
                 val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
                     modelName = GEMINI_MODEL,
-                    generationConfig = generationConfig {
-                        responseMimeType = "application/json"
-                    },
+                    generationConfig = generationConfig { responseMimeType = "application/json" },
                 )
                 val catalogHint = existingIngredients.joinToString(", ") {
                     "${it.name} (${it.packSize} ${it.purchaseUnit.label} @ $${it.packPriceCents / 100.0})"
                 }
-                val prompt = buildInvoicePrompt(rawInvoiceText, catalogHint)
-                val response = model.generateContent(prompt)
+                val response = model.generateContent(buildInvoicePrompt(rawInvoiceText, catalogHint))
                 val text = response.text ?: error("Empty response from Gemini")
                 decodeAndMatch(text, existingIngredients, isOfflineFallback = false)
             }
@@ -84,17 +79,19 @@ class InvoiceParserRepository(private val context: Context) {
             val aiResult = runCatching {
                 val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
                     modelName = GEMINI_MODEL,
-                    generationConfig = generationConfig {
-                        responseMimeType = "application/json"
-                    },
+                    generationConfig = generationConfig { responseMimeType = "application/json" },
                 )
                 val catalogHint = existingIngredients.joinToString(", ") {
                     "${it.name} (${it.packSize} ${it.purchaseUnit.label})"
                 }
+                val promptText = buildInvoicePrompt(
+                    "Extract all food/beverage line items from this invoice image.",
+                    catalogHint,
+                )
                 val response = model.generateContent(
                     content {
                         image(bitmap)
-                        text(buildInvoicePrompt("Extract all food/beverage line items from this invoice image.", catalogHint))
+                        text(promptText)
                     },
                 )
                 val text = response.text ?: error("Empty multimodal response")
@@ -159,21 +156,25 @@ class InvoiceParserRepository(private val context: Context) {
         line: String,
         existingIngredients: List<VendorIngredient>,
     ): ParsedInvoiceLine? {
-        val priceMatch = PRICE_REGEX.find(line) ?: return null
-        val price = priceMatch.groupValues[1].toDoubleOrNull() ?: return null
-        val namePart = line.substring(0, priceMatch.range.first)
-            .replace(",", " ")
-            .replace("-", " ")
-            .trim()
-        if (namePart.isBlank()) return null
-        val draft = ParsedInvoiceLine(
-            ingredientName = namePart,
-            vendorName = "Invoice Import",
-            packSize = 1.0,
-            unit = "kg",
-            newPackPriceDollars = price,
-        )
-        return enrichWithExistingMatch(draft, existingIngredients)
+        val priceMatch = PRICE_REGEX.find(line)
+        val price = priceMatch?.groupValues?.getOrNull(1)?.toDoubleOrNull()
+        val namePart = if (priceMatch != null) {
+            line.substring(0, priceMatch.range.first).replace(",", " ").replace("-", " ").trim()
+        } else {
+            ""
+        }
+        return if (price != null && namePart.isNotBlank()) {
+            val draft = ParsedInvoiceLine(
+                ingredientName = namePart,
+                vendorName = "Invoice Import",
+                packSize = 1.0,
+                unit = "kg",
+                newPackPriceDollars = price,
+            )
+            enrichWithExistingMatch(draft, existingIngredients)
+        } else {
+            null
+        }
     }
 
     private fun buildSampleDeltaLine(
@@ -229,28 +230,18 @@ class InvoiceParserRepository(private val context: Context) {
     private fun buildInvoicePrompt(
         invoiceText: String,
         catalogHint: String,
-    ): String {
-        return """
-            You are a culinary procurement parser for PlateMargin.
-            Extract vendor line items as JSON matching:
-            {"vendorName":"string","items":[{"ingredientName":"string","vendorName":"string","packSize":1.0,"unit":"kg|g|lb|oz|L|mL|case|ea","newPackPriceDollars":12.50}]}
-            Match ingredient names to existing kitchen pantry where possible: [$catalogHint].
-            Input:
-            $invoiceText
-        """.trimIndent()
-    }
+    ): String = """
+        You are a culinary procurement parser for PlateMargin.
+        Extract vendor line items as JSON matching:
+        {"vendorName":"string","items":[{"ingredientName":"string","vendorName":"string",
+        "packSize":1.0,"unit":"kg|g|lb|oz|L|mL|case|ea","newPackPriceDollars":12.50}]}
+        Match ingredient names to existing kitchen pantry where possible: [$catalogHint].
+        Input:
+        $invoiceText
+    """.trimIndent()
 
     companion object {
         const val GEMINI_MODEL = "gemini-2.5-flash"
         private val PRICE_REGEX = Regex("""\$?\s*(\d+(?:\.\d{1,2})?)""")
-
-        fun toCents(dollars: Double): Long = (dollars * 100.0).roundToLong().coerceAtLeast(0L)
-
-        fun parseUnit(label: String): PurchaseUnit {
-            return PurchaseUnit.entries.firstOrNull {
-                it.label.equals(label.trim(), ignoreCase = true) ||
-                    it.name.equals(label.trim(), ignoreCase = true)
-            } ?: PurchaseUnit.KG
-        }
     }
 }

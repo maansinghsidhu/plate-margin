@@ -8,6 +8,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
 import com.northfield.platemargin.BuildConfig
 import com.northfield.platemargin.data.preferences.KitchenPreferences
@@ -55,13 +56,9 @@ class CloudSyncRepository(
             }
             return
         }
-
         val auth = runCatching {
-            FirebaseAuth.getInstance().apply {
-                tenantId = BuildConfig.FIREBASE_TENANT_ID
-            }
+            FirebaseAuth.getInstance().apply { tenantId = BuildConfig.FIREBASE_TENANT_ID }
         }.getOrNull()
-
         val user = auth?.currentUser
         _state.update {
             it.copy(
@@ -80,13 +77,10 @@ class CloudSyncRepository(
                 IllegalStateException("Cloud sync requires google-services.json in this build."),
             )
         }
-
         val webClientId = resolveDefaultWebClientId()
         if (webClientId.isBlank()) {
             return@withContext Result.failure(
-                IllegalStateException(
-                    "Google OAuth web client ID is not yet linked in Firebase Console.",
-                ),
+                IllegalStateException("Google OAuth web client ID is not yet linked in Firebase Console."),
             )
         }
 
@@ -96,16 +90,12 @@ class CloudSyncRepository(
                 .setFilterByAuthorizedAccounts(false)
                 .setServerClientId(webClientId)
                 .build()
-            val request = GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
-                .build()
+            val request = GetCredentialRequest.Builder().addCredentialOption(googleIdOption).build()
             val result = credentialManager.getCredential(activityContext, request)
             val googleCred = GoogleIdTokenCredential.createFrom(result.credential.data)
             val firebaseCred = GoogleAuthProvider.getCredential(googleCred.idToken, null)
-            val auth = FirebaseAuth.getInstance().apply {
-                tenantId = BuildConfig.FIREBASE_TENANT_ID
-            }
-            auth.signInWithCredential(firebaseCred).await()
+            FirebaseAuth.getInstance().apply { tenantId = BuildConfig.FIREBASE_TENANT_ID }
+                .signInWithCredential(firebaseCred).await()
             refreshAuthState()
         }.onFailure { err ->
             _state.update { it.copy(statusMessage = err.message ?: "Google Sign-In unavailable.") }
@@ -114,9 +104,7 @@ class CloudSyncRepository(
 
     fun signOut() {
         runCatching {
-            FirebaseAuth.getInstance().apply {
-                tenantId = BuildConfig.FIREBASE_TENANT_ID
-            }.signOut()
+            FirebaseAuth.getInstance().apply { tenantId = BuildConfig.FIREBASE_TENANT_ID }.signOut()
         }
         refreshAuthState()
         _state.update { it.copy(statusMessage = "Signed out. Local kitchen data preserved.") }
@@ -138,69 +126,10 @@ class CloudSyncRepository(
 
         _state.update { it.copy(isSyncing = true, statusMessage = "Syncing kitchen catalog...") }
         return@withContext runCatching {
-            val db = FirebaseFirestore.getInstance(
-                FirebaseApp.getInstance(),
-                BuildConfig.FIRESTORE_DATABASE_ID,
-            )
+            val db = FirebaseFirestore.getInstance(FirebaseApp.getInstance(), BuildConfig.FIRESTORE_DATABASE_ID)
             val userRoot = db.collection("users").document(uid)
             val now = System.currentTimeMillis()
-
-            dishes.forEach { dish ->
-                userRoot.collection("records").document("menu_dishes")
-                    .collection("items").document(dish.id)
-                    .set(
-                        mapOf(
-                            "id" to dish.id,
-                            "name" to dish.name,
-                            "payloadJson" to json.encodeToString(dish),
-                            "updatedAtEpochMs" to now,
-                        ),
-                    ).await()
-            }
-            subRecipes.forEach { sub ->
-                userRoot.collection("records").document("sub_recipes")
-                    .collection("items").document(sub.id)
-                    .set(
-                        mapOf(
-                            "id" to sub.id,
-                            "name" to sub.name,
-                            "payloadJson" to json.encodeToString(sub),
-                            "updatedAtEpochMs" to now,
-                        ),
-                    ).await()
-            }
-            ingredients.forEach { ing ->
-                userRoot.collection("records").document("vendor_ingredients")
-                    .collection("items").document(ing.id)
-                    .set(
-                        mapOf(
-                            "id" to ing.id,
-                            "name" to ing.name,
-                            "payloadJson" to json.encodeToString(ing),
-                            "updatedAtEpochMs" to now,
-                        ),
-                    ).await()
-            }
-            userRoot.collection("preferences").document("kitchen")
-                .set(
-                    mapOf(
-                        "kitchenName" to prefs.kitchenName,
-                        "currencySymbol" to prefs.currencySymbol,
-                        "defaultTargetFoodCostPercent" to prefs.defaultTargetFoodCostPercent,
-                        "defaultQFactorPercent" to prefs.defaultQFactorPercent,
-                        "updatedAtEpochMs" to now,
-                    ),
-                ).await()
-            userRoot.collection("backups").document("latest")
-                .set(
-                    mapOf(
-                        "dishCount" to dishes.size,
-                        "subRecipeCount" to subRecipes.size,
-                        "ingredientCount" to ingredients.size,
-                        "backedUpAtEpochMs" to now,
-                    ),
-                ).await()
-
+            uploadCatalog(userRoot, dishes, subRecipes, ingredients, prefs, now)
             preferencesRepository.updateLastSyncEpochMs(now)
             _state.update {
                 it.copy(
@@ -211,20 +140,72 @@ class CloudSyncRepository(
             }
         }.onFailure { err ->
             _state.update {
-                it.copy(
-                    isSyncing = false,
-                    statusMessage = "Sync failed: ${err.message ?: "Offline"}",
-                )
+                it.copy(isSyncing = false, statusMessage = "Sync failed: ${err.message ?: "Offline"}")
             }
         }.map { }
     }
 
+    private suspend fun uploadCatalog(
+        userRoot: DocumentReference,
+        dishes: List<MenuDish>,
+        subRecipes: List<SubRecipe>,
+        ingredients: List<VendorIngredient>,
+        prefs: KitchenPreferences,
+        now: Long,
+    ) {
+        dishes.forEach { dish ->
+            val payload = mapOf(
+                "id" to dish.id,
+                "name" to dish.name,
+                "payloadJson" to json.encodeToString(dish),
+                "updatedAtEpochMs" to now,
+            )
+            userRoot.collection("records").document("menu_dishes")
+                .collection("items").document(dish.id).set(payload).await()
+        }
+        subRecipes.forEach { sub ->
+            val payload = mapOf(
+                "id" to sub.id,
+                "name" to sub.name,
+                "payloadJson" to json.encodeToString(sub),
+                "updatedAtEpochMs" to now,
+            )
+            userRoot.collection("records").document("sub_recipes")
+                .collection("items").document(sub.id).set(payload).await()
+        }
+        ingredients.forEach { ing ->
+            val payload = mapOf(
+                "id" to ing.id,
+                "name" to ing.name,
+                "payloadJson" to json.encodeToString(ing),
+                "updatedAtEpochMs" to now,
+            )
+            userRoot.collection("records").document("vendor_ingredients")
+                .collection("items").document(ing.id).set(payload).await()
+        }
+        userRoot.collection("preferences").document("kitchen")
+            .set(
+                mapOf(
+                    "kitchenName" to prefs.kitchenName,
+                    "currencySymbol" to prefs.currencySymbol,
+                    "defaultTargetFoodCostPercent" to prefs.defaultTargetFoodCostPercent,
+                    "defaultQFactorPercent" to prefs.defaultQFactorPercent,
+                    "updatedAtEpochMs" to now,
+                ),
+            ).await()
+        userRoot.collection("backups").document("latest")
+            .set(
+                mapOf(
+                    "dishCount" to dishes.size,
+                    "subRecipeCount" to subRecipes.size,
+                    "ingredientCount" to ingredients.size,
+                    "backedUpAtEpochMs" to now,
+                ),
+            ).await()
+    }
+
     private fun resolveDefaultWebClientId(): String {
-        val resId = context.resources.getIdentifier(
-            "default_web_client_id",
-            "string",
-            context.packageName,
-        )
+        val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
         return if (resId != 0) context.getString(resId) else ""
     }
 }

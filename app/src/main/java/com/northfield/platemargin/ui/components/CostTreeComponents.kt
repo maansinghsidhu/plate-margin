@@ -94,6 +94,46 @@ fun DishCostTreeDetailCard(
     onDeleteDish: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        DishSummarySliderCard(
+            summary = summary,
+            currencySymbol = currencySymbol,
+            onUpdateTargetFoodCost = onUpdateTargetFoodCost,
+            onApplySuggestedPrice = onApplySuggestedPrice,
+        )
+        RecursiveCostTreeCard(summary = summary, currencySymbol = currencySymbol)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedButton(
+                onClick = onShareTicket,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_share_prep_ticket"),
+            ) {
+                Text("Share Prep Ticket")
+            }
+            OutlinedButton(
+                onClick = onDeleteDish,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_delete_dish"),
+            ) {
+                Text("Delete Dish")
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DishSummarySliderCard(
+    summary: DishCostSummary,
+    currencySymbol: String,
+    onUpdateTargetFoodCost: (Double) -> Unit,
+    onApplySuggestedPrice: (Long) -> Unit,
+) {
     val haptics = LocalHapticFeedback.current
     var sliderTarget by remember(summary.dish.id, summary.dish.targetFoodCostPercent) {
         mutableFloatStateOf(summary.dish.targetFoodCostPercent.toFloat())
@@ -103,192 +143,153 @@ fun DishCostTreeDetailCard(
         targetFoodCostPercent = sliderTarget.toDouble(),
     )
 
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
     ) {
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = summary.dish.menuCategory.uppercase(Locale.US),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = summary.dish.name,
-                            style = MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier.semantics { heading() },
-                        )
-                    }
-                    QuadrantBadge(quadrant = summary.quadrant)
-                }
-
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    MetricBlock(
-                        label = "Plate Cost",
-                        value = "$currencySymbol${CsvAndReportCodec.formatMoneyValue(summary.totalPlateCostCents)}",
-                    )
-                    MetricBlock(
-                        label = "Menu Price",
-                        value = "$currencySymbol${CsvAndReportCodec.formatMoneyValue(summary.dish.menuPriceCents)}",
-                    )
-                    MetricBlock(
-                        label = "Food Cost %",
-                        value = String.format(Locale.US, "%.1f%%", summary.actualFoodCostPercent),
-                    )
-                    MetricBlock(
-                        label = "Margin / Plate",
-                        value = "$currencySymbol${CsvAndReportCodec.formatMoneyValue(summary.contributionMarginCents)}",
-                    )
-                }
-
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-                Text(
-                    text = "Target Food Cost % Slider (${sliderTarget.roundToInt()}%)",
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Slider(
-                    value = sliderTarget,
-                    onValueChange = { next ->
-                        if (next.roundToInt() != sliderTarget.roundToInt()) {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        }
-                        sliderTarget = next
-                    },
-                    onValueChangeFinished = {
-                        onUpdateTargetFoodCost(sliderTarget.toDouble())
-                    },
-                    valueRange = 15f..45f,
-                    modifier = Modifier.testTag("slider_target_food_cost"),
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Suggested Price @ ${sliderTarget.roundToInt()}%",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = "$currencySymbol${CsvAndReportCodec.formatMoneyValue(previewSuggestedCents)}",
-                            style = TabularHeroStyle,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.testTag("text_suggested_price"),
-                        )
-                    }
-                    Button(
-                        onClick = { onApplySuggestedPrice(previewSuggestedCents) },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("btn_apply_suggested_price"),
-                    ) {
-                        Text("Apply Price")
-                    }
-                }
-            }
-        }
-
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            DishTitleRow(summary = summary)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = "Recursive AP -> EP Cost Tree",
-                    style = MaterialTheme.typography.titleMedium,
+                MetricBlock(
+                    "Plate Cost",
+                    "$currencySymbol${CsvAndReportCodec.formatMoneyValue(summary.totalPlateCostCents)}",
                 )
-                summary.rootTree.children.forEach { child ->
-                    CostTreeBranchRow(
-                        node = child,
-                        currencySymbol = currencySymbol,
-                        depth = 0,
-                    )
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                OverheadSummaryRow(
-                    label = "Q-Factor (${String.format(Locale.US, "%.1f", summary.dish.qFactorPercent)}%)",
-                    costCents = summary.qFactorCostCents,
-                    currencySymbol = currencySymbol,
+                MetricBlock(
+                    "Menu Price",
+                    "$currencySymbol${CsvAndReportCodec.formatMoneyValue(summary.dish.menuPriceCents)}",
                 )
-                OverheadSummaryRow(
-                    label = "Labor (${summary.dish.laborMinutes}m) & Overhead",
-                    costCents = summary.laborCostCents + summary.overheadCostCents,
-                    currencySymbol = currencySymbol,
+                MetricBlock("Food Cost %", String.format(Locale.US, "%.1f%%", summary.actualFoodCostPercent))
+                MetricBlock(
+                    "Margin / Plate",
+                    "$currencySymbol${CsvAndReportCodec.formatMoneyValue(summary.contributionMarginCents)}",
                 )
             }
-        }
-
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            OutlinedButton(
-                onClick = onShareTicket,
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag("btn_share_prep_ticket"),
-            ) {
-                Text("Share Prep Ticket")
-            }
-            OutlinedButton(
-                onClick = onDeleteDish,
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag("btn_delete_dish"),
-            ) {
-                Text("Delete Dish")
-            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text(
+                text = "Target Food Cost % Slider (${sliderTarget.roundToInt()}%)",
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Slider(
+                value = sliderTarget,
+                onValueChange = { next ->
+                    if (next.roundToInt() != sliderTarget.roundToInt()) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                    sliderTarget = next
+                },
+                onValueChangeFinished = { onUpdateTargetFoodCost(sliderTarget.toDouble()) },
+                valueRange = 15f..45f,
+                modifier = Modifier.testTag("slider_target_food_cost"),
+            )
+            SuggestedPriceRow(
+                targetPct = sliderTarget.roundToInt(),
+                suggestedText = "$currencySymbol${CsvAndReportCodec.formatMoneyValue(previewSuggestedCents)}",
+                onApply = { onApplySuggestedPrice(previewSuggestedCents) },
+            )
         }
     }
 }
 
 @Composable
-private fun MetricBlock(
-    label: String,
-    value: String,
+private fun DishTitleRow(summary: DishCostSummary) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = summary.dish.menuCategory.uppercase(Locale.US),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = summary.dish.name,
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        QuadrantBadge(quadrant = summary.quadrant)
+    }
+}
+
+@Composable
+private fun SuggestedPriceRow(
+    targetPct: Int,
+    suggestedText: String,
+    onApply: () -> Unit,
 ) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Suggested Price @ $targetPct%",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = suggestedText,
+                style = TabularHeroStyle,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("text_suggested_price"),
+            )
+        }
+        Button(
+            onClick = onApply,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_apply_suggested_price"),
+        ) {
+            Text("Apply Price")
+        }
+    }
+}
+
+@Composable
+private fun RecursiveCostTreeCard(
+    summary: DishCostSummary,
+    currencySymbol: String,
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Recursive AP -> EP Cost Tree", style = MaterialTheme.typography.titleMedium)
+            summary.rootTree.children.forEach { child ->
+                CostTreeBranchRow(node = child, currencySymbol = currencySymbol, depth = 0)
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            OverheadSummaryRow(
+                label = "Q-Factor (${String.format(Locale.US, "%.1f", summary.dish.qFactorPercent)}%)",
+                costCents = summary.qFactorCostCents,
+                currencySymbol = currencySymbol,
+            )
+            OverheadSummaryRow(
+                label = "Labor (${summary.dish.laborMinutes}m) & Overhead",
+                costCents = summary.laborCostCents + summary.overheadCostCents,
+                currencySymbol = currencySymbol,
+            )
+        }
+    }
+}
+
+@Composable
+private fun MetricBlock(label: String, value: String) {
     Column {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = value,
-            style = TabularCostStyle,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = TabularCostStyle, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -298,15 +299,8 @@ private fun OverheadSummaryRow(
     costCents: Long,
     currencySymbol: String,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             text = "$currencySymbol${CsvAndReportCodec.formatMoneyValue(costCents)}",
             style = MaterialTheme.typography.labelMedium,
@@ -323,95 +317,97 @@ fun CostTreeBranchRow(
 ) {
     var expanded by remember(node.id) { mutableStateOf(true) }
     val hasChildren = node.children.isNotEmpty()
-    val indentPadding = (depth * 14).dp
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = indentPadding),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clickable(enabled = hasChildren) { expanded = !expanded }
-                .padding(vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (hasChildren) {
-                Icon(
-                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (expanded) "Collapse sub-recipe" else "Expand sub-recipe",
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-            } else {
-                Box(
-                    modifier = Modifier
-                        .padding(horizontal = 6.dp)
-                        .width(6.dp)
-                        .height(6.dp)
-                        .background(
-                            color = if (node.nodeType == CostTreeNodeType.SUB_RECIPE) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.outline
-                            },
-                            shape = RoundedCornerShape(3.dp),
-                        ),
-                )
-            }
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = node.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                val subtitle = if (node.nodeType == CostTreeNodeType.INGREDIENT) {
-                    "EP ${String.format(Locale.US, "%.1f", node.epQuantity)} ${node.unitLabel} " +
-                        "(AP ${String.format(Locale.US, "%.1f", node.apQuantity)} · " +
-                        "${String.format(Locale.US, "%.0f", node.yieldPercent)}% yield)"
-                } else {
-                    "Sub-recipe batch portion: ${String.format(Locale.US, "%.1f", node.epQuantity)} ${node.unitLabel}"
-                }
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = "$currencySymbol${CsvAndReportCodec.formatMoneyValue(node.yieldAdjustedCostCents)}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                if (node.shareOfPlatePercent > 0.0) {
-                    Text(
-                        text = String.format(Locale.US, "%.0f%% plate", node.shareOfPlatePercent),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-
+    Column(modifier = Modifier.fillMaxWidth().padding(start = (depth * 14).dp)) {
+        BranchHeaderRow(
+            node = node,
+            currencySymbol = currencySymbol,
+            hasChildren = hasChildren,
+            expanded = expanded,
+            onToggle = { expanded = !expanded },
+        )
         if (hasChildren) {
             AnimatedVisibility(visible = expanded) {
                 Column {
                     node.children.forEach { child ->
-                        CostTreeBranchRow(
-                            node = child,
-                            currencySymbol = currencySymbol,
-                            depth = depth + 1,
-                        )
+                        CostTreeBranchRow(node = child, currencySymbol = currencySymbol, depth = depth + 1)
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BranchHeaderRow(
+    node: CostTreeNode,
+    currencySymbol: String,
+    hasChildren: Boolean,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(enabled = hasChildren, onClick = onToggle)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (hasChildren) {
+            Icon(
+                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                contentDescription = if (expanded) "Collapse sub-recipe" else "Expand sub-recipe",
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+        } else {
+            val dotColor = if (node.nodeType == CostTreeNodeType.SUB_RECIPE) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outline
+            }
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 6.dp)
+                    .width(6.dp)
+                    .height(6.dp)
+                    .background(dotColor, RoundedCornerShape(3.dp)),
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = node.name,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val subtitle = if (node.nodeType == CostTreeNodeType.INGREDIENT) {
+                "EP ${String.format(Locale.US, "%.1f", node.epQuantity)} ${node.unitLabel} " +
+                    "(AP ${String.format(Locale.US, "%.1f", node.apQuantity)} · " +
+                    "${String.format(Locale.US, "%.0f", node.yieldPercent)}% yield)"
+            } else {
+                "Sub-recipe batch portion: ${String.format(Locale.US, "%.1f", node.epQuantity)} ${node.unitLabel}"
+            }
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = "$currencySymbol${CsvAndReportCodec.formatMoneyValue(node.yieldAdjustedCostCents)}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (node.shareOfPlatePercent > 0.0) {
+                Text(
+                    text = String.format(Locale.US, "%.0f%% plate", node.shareOfPlatePercent),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

@@ -38,6 +38,43 @@ enum class KitchenDestination {
     STUDIO,
 }
 
+sealed interface KitchenAction {
+    data class Navigate(val destination: KitchenDestination) : KitchenAction
+    data class OpenDishTree(val dishId: String) : KitchenAction
+    data object CloseDishTree : KitchenAction
+    data class SelectMatrixDish(val dishId: String) : KitchenAction
+    data class FilterCategory(val category: String) : KitchenAction
+    data class SearchQuery(val query: String) : KitchenAction
+    data class ShowPaywall(val show: Boolean) : KitchenAction
+    data class ShowNewDishDialog(val show: Boolean) : KitchenAction
+    data class ShowCsvImport(val show: Boolean, val prefillText: String = "") : KitchenAction
+    data class ShowInvoiceParser(val show: Boolean) : KitchenAction
+    data class HandleSharedCsv(val csvText: String) : KitchenAction
+    data class HandleSharedInvoiceImage(val bitmap: Bitmap) : KitchenAction
+    data class SaveDish(val dish: MenuDish) : KitchenAction
+    data class DeleteDish(val dishId: String) : KitchenAction
+    data class SaveIngredient(val ingredient: VendorIngredient) : KitchenAction
+    data class DeleteIngredient(val ingredientId: String) : KitchenAction
+    data class SaveSubRecipe(val subRecipe: SubRecipe) : KitchenAction
+    data class DeleteSubRecipe(val subRecipeId: String) : KitchenAction
+    data class ImportVendorCsv(val rawCsv: String) : KitchenAction
+    data class ParseInvoiceText(val rawText: String) : KitchenAction
+    data class ParseInvoiceBitmap(val bitmap: Bitmap) : KitchenAction
+    data object ApplyParsedInvoice : KitchenAction
+    data class PurchaseProPlan(val activity: Activity, val productId: String) : KitchenAction
+    data object RestorePurchases : KitchenAction
+    data class SetProPreview(val enabled: Boolean) : KitchenAction
+    data class SetDynamicColor(val enabled: Boolean) : KitchenAction
+    data class SetCurrencySymbol(val symbol: String) : KitchenAction
+    data class SetKitchenName(val name: String) : KitchenAction
+    data object ResetSampleCatalog : KitchenAction
+    data class SignInGoogle(val activity: Activity) : KitchenAction
+    data object SignOut : KitchenAction
+    data object SyncNow : KitchenAction
+    data class PostMessage(val message: String) : KitchenAction
+    data object ClearMessage : KitchenAction
+}
+
 data class PlateMarginUiState(
     val isLoading: Boolean = true,
     val activeDestination: KitchenDestination = KitchenDestination.COST_TREE,
@@ -188,274 +225,165 @@ class PlateMarginViewModel(
         cloudSyncRepository.refreshAuthState()
     }
 
-    fun navigateTo(destination: KitchenDestination) {
-        localFlags.update { it.copy(activeDestination = destination, selectedDishId = null) }
-    }
-
-    fun openDishTree(dishId: String) {
-        localFlags.update {
-            it.copy(
-                activeDestination = KitchenDestination.COST_TREE,
-                selectedDishId = dishId,
-            )
-        }
-    }
-
-    fun closeDishTree() {
-        localFlags.update { it.copy(selectedDishId = null) }
-    }
-
-    fun selectMatrixDish(dishId: String) {
-        localFlags.update { it.copy(selectedMatrixDishId = dishId) }
-    }
-
-    fun setCategoryFilter(category: String) {
-        localFlags.update { it.copy(selectedCategoryFilter = category) }
-    }
-
-    fun setSearchQuery(query: String) {
-        localFlags.update { it.copy(searchQuery = query) }
-    }
-
-    fun setShowPaywall(show: Boolean) {
-        localFlags.update { it.copy(showPaywall = show) }
-    }
-
-    fun setShowNewDishDialog(show: Boolean) {
-        localFlags.update { it.copy(showNewDishDialog = show) }
-    }
-
-    fun setShowCsvImportSheet(show: Boolean, prefillText: String = "") {
-        localFlags.update {
-            it.copy(
-                showCsvImportSheet = show,
-                pendingSharedCsvText = if (prefillText.isNotEmpty()) prefillText else it.pendingSharedCsvText,
-            )
-        }
-    }
-
-    fun setShowInvoiceParserSheet(show: Boolean) {
-        localFlags.update { it.copy(showInvoiceParserSheet = show) }
-    }
-
-    fun handleIncomingShareCsv(csvText: String) {
-        localFlags.update {
-            it.copy(
-                activeDestination = KitchenDestination.PANTRY,
-                showCsvImportSheet = true,
-                pendingSharedCsvText = csvText,
-            )
-        }
-    }
-
-    fun handleIncomingInvoiceImage(bitmap: Bitmap) {
-        localFlags.update {
-            it.copy(
-                activeDestination = KitchenDestination.PANTRY,
-                showInvoiceParserSheet = true,
-            )
-        }
-        parseInvoiceBitmap(bitmap)
-    }
-
-    fun saveDish(dish: MenuDish) {
-        viewModelScope.launch {
-            kitchenRepository.saveDish(dish)
-            localFlags.update {
+    fun onAction(action: KitchenAction) {
+        when (action) {
+            is KitchenAction.Navigate ->
+                localFlags.update { it.copy(activeDestination = action.destination, selectedDishId = null) }
+            is KitchenAction.OpenDishTree ->
+                localFlags.update {
+                    it.copy(activeDestination = KitchenDestination.COST_TREE, selectedDishId = action.dishId)
+                }
+            KitchenAction.CloseDishTree -> localFlags.update { it.copy(selectedDishId = null) }
+            is KitchenAction.SelectMatrixDish -> localFlags.update { it.copy(selectedMatrixDishId = action.dishId) }
+            is KitchenAction.FilterCategory -> localFlags.update { it.copy(selectedCategoryFilter = action.category) }
+            is KitchenAction.SearchQuery -> localFlags.update { it.copy(searchQuery = action.query) }
+            is KitchenAction.ShowPaywall -> localFlags.update { it.copy(showPaywall = action.show) }
+            is KitchenAction.ShowNewDishDialog -> localFlags.update { it.copy(showNewDishDialog = action.show) }
+            is KitchenAction.ShowCsvImport -> localFlags.update {
                 it.copy(
-                    showNewDishDialog = false,
-                    snackbarMessage = "Saved ${dish.name}",
+                    showCsvImportSheet = action.show,
+                    pendingSharedCsvText = action.prefillText.ifEmpty { it.pendingSharedCsvText },
                 )
             }
-        }
-    }
-
-    fun deleteDish(dishId: String) {
-        viewModelScope.launch {
-            kitchenRepository.deleteDish(dishId)
-            localFlags.update {
+            is KitchenAction.ShowInvoiceParser -> localFlags.update { it.copy(showInvoiceParserSheet = action.show) }
+            is KitchenAction.HandleSharedCsv -> localFlags.update {
                 it.copy(
-                    selectedDishId = if (it.selectedDishId == dishId) null else it.selectedDishId,
-                    snackbarMessage = "Dish removed from menu.",
+                    activeDestination = KitchenDestination.PANTRY,
+                    showCsvImportSheet = true,
+                    pendingSharedCsvText = action.csvText,
                 )
             }
-        }
-    }
-
-    fun saveIngredient(ingredient: VendorIngredient) {
-        viewModelScope.launch {
-            kitchenRepository.saveIngredient(ingredient)
-            localFlags.update { it.copy(snackbarMessage = "Updated ${ingredient.name}") }
-        }
-    }
-
-    fun deleteIngredient(ingredientId: String) {
-        viewModelScope.launch {
-            kitchenRepository.deleteIngredient(ingredientId)
-            localFlags.update { it.copy(snackbarMessage = "Ingredient deleted.") }
-        }
-    }
-
-    fun saveSubRecipe(subRecipe: SubRecipe) {
-        viewModelScope.launch {
-            kitchenRepository.saveSubRecipe(subRecipe)
-            localFlags.update { it.copy(snackbarMessage = "Saved ${subRecipe.name}") }
-        }
-    }
-
-    fun deleteSubRecipe(subRecipeId: String) {
-        viewModelScope.launch {
-            kitchenRepository.deleteSubRecipe(subRecipeId)
-            localFlags.update { it.copy(snackbarMessage = "Sub-recipe deleted.") }
-        }
-    }
-
-    fun importVendorCsv(rawCsv: String) {
-        viewModelScope.launch {
-            val parsed = CsvAndReportCodec.parseVendorCsv(rawCsv)
-            parsed.onSuccess { rows ->
-                val count = kitchenRepository.applyCsvVendorImport(rows)
+            is KitchenAction.HandleSharedInvoiceImage -> {
                 localFlags.update {
-                    it.copy(
-                        showCsvImportSheet = false,
-                        pendingSharedCsvText = "",
-                        snackbarMessage = "Updated $count vendor ingredient prices.",
-                    )
+                    it.copy(activeDestination = KitchenDestination.PANTRY, showInvoiceParserSheet = true)
                 }
-            }.onFailure { err ->
-                localFlags.update {
-                    it.copy(snackbarMessage = err.message ?: "Could not parse CSV.")
+                runInvoiceBitmapParse(action.bitmap)
+            }
+            is KitchenAction.PurchaseProPlan -> entitlementRepository.launchPurchase(action.activity, action.productId)
+            KitchenAction.RestorePurchases -> entitlementRepository.restorePurchases()
+            KitchenAction.SignOut -> cloudSyncRepository.signOut()
+            is KitchenAction.PostMessage -> localFlags.update { it.copy(snackbarMessage = action.message) }
+            KitchenAction.ClearMessage -> {
+                entitlementRepository.clearStatusMessage()
+                localFlags.update { it.copy(snackbarMessage = null) }
+            }
+            else -> handleAsyncAction(action)
+        }
+    }
+
+    private fun handleAsyncAction(action: KitchenAction) {
+        viewModelScope.launch {
+            when (action) {
+                is KitchenAction.SaveDish -> {
+                    kitchenRepository.saveDish(action.dish)
+                    localFlags.update {
+                        it.copy(showNewDishDialog = false, snackbarMessage = "Saved ${action.dish.name}")
+                    }
                 }
+                is KitchenAction.DeleteDish -> {
+                    kitchenRepository.deleteDish(action.dishId)
+                    localFlags.update {
+                        it.copy(
+                            selectedDishId = if (it.selectedDishId == action.dishId) null else it.selectedDishId,
+                            snackbarMessage = "Dish removed from menu.",
+                        )
+                    }
+                }
+                is KitchenAction.SaveIngredient -> {
+                    kitchenRepository.saveIngredient(action.ingredient)
+                    localFlags.update { it.copy(snackbarMessage = "Updated ${action.ingredient.name}") }
+                }
+                is KitchenAction.DeleteIngredient -> {
+                    kitchenRepository.deleteIngredient(action.ingredientId)
+                    localFlags.update { it.copy(snackbarMessage = "Ingredient deleted.") }
+                }
+                is KitchenAction.SaveSubRecipe -> {
+                    kitchenRepository.saveSubRecipe(action.subRecipe)
+                    localFlags.update { it.copy(snackbarMessage = "Saved ${action.subRecipe.name}") }
+                }
+                is KitchenAction.DeleteSubRecipe -> {
+                    kitchenRepository.deleteSubRecipe(action.subRecipeId)
+                    localFlags.update { it.copy(snackbarMessage = "Sub-recipe deleted.") }
+                }
+                is KitchenAction.ImportVendorCsv -> applyCsvImport(action.rawCsv)
+                is KitchenAction.ParseInvoiceText -> runInvoiceTextParse(action.rawText)
+                is KitchenAction.ParseInvoiceBitmap -> runInvoiceBitmapParse(action.bitmap)
+                KitchenAction.ApplyParsedInvoice -> applyParsedInvoice()
+                is KitchenAction.SetProPreview -> entitlementRepository.setProPreviewEnabled(action.enabled)
+                is KitchenAction.SetDynamicColor -> preferencesRepository.setUseDynamicColor(action.enabled)
+                is KitchenAction.SetCurrencySymbol -> preferencesRepository.setCurrencySymbol(action.symbol)
+                is KitchenAction.SetKitchenName -> preferencesRepository.setKitchenName(action.name)
+                KitchenAction.ResetSampleCatalog -> {
+                    kitchenRepository.resetToSampleCatalog()
+                    localFlags.update { it.copy(selectedDishId = null, snackbarMessage = "Restored sample catalog.") }
+                }
+                is KitchenAction.SignInGoogle -> {
+                    cloudSyncRepository.signInWithGoogle(action.activity).onFailure { err ->
+                        localFlags.update { it.copy(snackbarMessage = err.message ?: "Sign-in unavailable.") }
+                    }
+                }
+                KitchenAction.SyncNow -> syncCatalogToCloud()
+                else -> Unit
             }
         }
     }
 
-    fun parseInvoiceText(rawText: String) {
+    private suspend fun applyCsvImport(rawCsv: String) {
+        CsvAndReportCodec.parseVendorCsv(rawCsv).onSuccess { rows ->
+            val count = kitchenRepository.applyCsvVendorImport(rows)
+            localFlags.update {
+                it.copy(
+                    showCsvImportSheet = false,
+                    pendingSharedCsvText = "",
+                    snackbarMessage = "Updated $count vendor ingredient prices.",
+                )
+            }
+        }.onFailure { err ->
+            localFlags.update { it.copy(snackbarMessage = err.message ?: "Could not parse CSV.") }
+        }
+    }
+
+    private suspend fun runInvoiceTextParse(rawText: String) {
+        localFlags.update { it.copy(isParsingInvoice = true) }
+        val result = invoiceParserRepository.parseInvoiceTextOrSample(rawText, uiState.value.ingredients)
+        localFlags.update { it.copy(isParsingInvoice = false, parsedInvoice = result) }
+    }
+
+    private fun runInvoiceBitmapParse(bitmap: Bitmap) {
         viewModelScope.launch {
             localFlags.update { it.copy(isParsingInvoice = true) }
-            val result = invoiceParserRepository.parseInvoiceTextOrSample(
-                rawInvoiceText = rawText,
-                existingIngredients = uiState.value.ingredients,
-            )
-            localFlags.update {
-                it.copy(
-                    isParsingInvoice = false,
-                    parsedInvoice = result,
-                )
-            }
+            val result = invoiceParserRepository.parseInvoiceBitmap(bitmap, uiState.value.ingredients)
+            localFlags.update { it.copy(isParsingInvoice = false, parsedInvoice = result) }
         }
     }
 
-    fun parseInvoiceBitmap(bitmap: Bitmap) {
-        viewModelScope.launch {
-            localFlags.update { it.copy(isParsingInvoice = true) }
-            val result = invoiceParserRepository.parseInvoiceBitmap(
-                bitmap = bitmap,
-                existingIngredients = uiState.value.ingredients,
-            )
-            localFlags.update {
-                it.copy(
-                    isParsingInvoice = false,
-                    parsedInvoice = result,
-                )
-            }
-        }
-    }
-
-    fun applyParsedInvoice() {
+    private suspend fun applyParsedInvoice() {
         val parsed = uiState.value.parsedInvoice ?: return
-        viewModelScope.launch {
-            val count = kitchenRepository.applyInvoiceLines(
-                lines = parsed.lines,
-                sourceLabel = if (parsed.isOfflineFallback) "Invoice Parser (Preview)" else "Gemini 2.5 Flash OCR",
+        val label = if (parsed.isOfflineFallback) "Invoice Parser (Preview)" else "Gemini 2.5 Flash OCR"
+        val count = kitchenRepository.applyInvoiceLines(parsed.lines, label)
+        localFlags.update {
+            it.copy(
+                parsedInvoice = null,
+                showInvoiceParserSheet = false,
+                snackbarMessage = "Applied $count invoice price updates across recipes.",
             )
-            localFlags.update {
-                it.copy(
-                    parsedInvoice = null,
-                    showInvoiceParserSheet = false,
-                    snackbarMessage = "Applied $count invoice price updates across recipes.",
-                )
-            }
         }
     }
 
-    fun purchaseProPlan(activity: Activity, productId: String) {
-        entitlementRepository.launchPurchase(activity, productId)
-    }
-
-    fun restorePurchases() {
-        entitlementRepository.restorePurchases()
-    }
-
-    fun setProPreviewEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            entitlementRepository.setProPreviewEnabled(enabled)
-        }
-    }
-
-    fun setUseDynamicColor(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepository.setUseDynamicColor(enabled) }
-    }
-
-    fun setCurrencySymbol(symbol: String) {
-        viewModelScope.launch { preferencesRepository.setCurrencySymbol(symbol) }
-    }
-
-    fun setKitchenName(name: String) {
-        viewModelScope.launch { preferencesRepository.setKitchenName(name) }
-    }
-
-    fun setDefaultTargets(foodCostPct: Double, qFactorPct: Double) {
-        viewModelScope.launch { preferencesRepository.setDefaultTargets(foodCostPct, qFactorPct) }
-    }
-
-    fun resetSampleCatalog() {
-        viewModelScope.launch {
-            kitchenRepository.resetToSampleCatalog()
-            localFlags.update { it.copy(selectedDishId = null, snackbarMessage = "Restored Bistro sample catalog.") }
-        }
-    }
-
-    fun signInWithGoogle(activity: Activity) {
-        viewModelScope.launch {
-            val res = cloudSyncRepository.signInWithGoogle(activity)
-            res.onFailure { err ->
-                localFlags.update { it.copy(snackbarMessage = err.message ?: "Sign-in unavailable.") }
-            }
-        }
-    }
-
-    fun signOut() {
-        cloudSyncRepository.signOut()
-    }
-
-    fun syncNow() {
+    private suspend fun syncCatalogToCloud() {
         if (!uiState.value.entitlement.isPro) {
-            setShowPaywall(true)
+            localFlags.update { it.copy(showPaywall = true) }
             return
         }
-        viewModelScope.launch {
-            val current = uiState.value
-            val dishes = current.matrixAnalysis.summaries.map { it.dish }
-            val result = cloudSyncRepository.syncToCloud(
-                dishes = dishes,
-                subRecipes = current.subRecipes,
-                ingredients = current.ingredients,
-                prefs = current.preferences,
-            )
-            result.onFailure { err ->
-                localFlags.update { it.copy(snackbarMessage = err.message ?: "Cloud sync offline.") }
-            }
+        val current = uiState.value
+        cloudSyncRepository.syncToCloud(
+            dishes = current.matrixAnalysis.summaries.map { it.dish },
+            subRecipes = current.subRecipes,
+            ingredients = current.ingredients,
+            prefs = current.preferences,
+        ).onFailure { err ->
+            localFlags.update { it.copy(snackbarMessage = err.message ?: "Cloud sync offline.") }
         }
-    }
-
-    fun postMessage(message: String) {
-        localFlags.update { it.copy(snackbarMessage = message) }
-    }
-
-    fun clearMessage() {
-        entitlementRepository.clearStatusMessage()
-        localFlags.update { it.copy(snackbarMessage = null) }
     }
 
     private data class KitchenSnapshot(

@@ -46,7 +46,11 @@ class PlateMarginUiTest {
             .allowMainThreadQueries()
             .build()
         val prefs = PreferencesRepository(app)
-        val kitchenRepo = KitchenRepository(db.kitchenDao(), prefs)
+        val kitchenRepo = KitchenRepository(
+            ingredientDao = db.ingredientDao(),
+            recipeDao = db.recipeDao(),
+            preferencesRepository = prefs,
+        )
         fakeEntitlement = FakeEntitlementRepository()
         val invoiceRepo = InvoiceParserRepository(app)
         val syncRepo = CloudSyncRepository(app, prefs)

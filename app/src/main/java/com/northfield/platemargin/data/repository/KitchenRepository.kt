@@ -1,10 +1,11 @@
 package com.northfield.platemargin.data.repository
 
 import com.northfield.platemargin.data.ai.ParsedInvoiceLine
+import com.northfield.platemargin.data.local.IngredientDao
 import com.northfield.platemargin.data.local.IngredientEntity
-import com.northfield.platemargin.data.local.KitchenDao
 import com.northfield.platemargin.data.local.MenuDishEntity
 import com.northfield.platemargin.data.local.PriceHistoryEntity
+import com.northfield.platemargin.data.local.RecipeDao
 import com.northfield.platemargin.data.local.SeedKitchenCatalog
 import com.northfield.platemargin.data.local.SubRecipeEntity
 import com.northfield.platemargin.data.preferences.PreferencesRepository
@@ -22,57 +23,48 @@ import java.util.UUID
 import kotlin.math.roundToLong
 
 class KitchenRepository(
-    private val dao: KitchenDao,
+    private val ingredientDao: IngredientDao,
+    private val recipeDao: RecipeDao,
     private val preferencesRepository: PreferencesRepository,
 ) {
     val ingredientsFlow: Flow<List<VendorIngredient>> =
-        dao.observeIngredients().map { rows -> rows.map { it.toDomain() } }
+        ingredientDao.observeIngredients().map { rows -> rows.map { it.toDomain() } }
 
     val subRecipesFlow: Flow<List<SubRecipe>> =
-        dao.observeSubRecipes().map { rows -> rows.map { it.toDomain() } }
+        recipeDao.observeSubRecipes().map { rows -> rows.map { it.toDomain() } }
 
     val dishesFlow: Flow<List<MenuDish>> =
-        dao.observeDishes().map { rows -> rows.map { it.toDomain() } }
+        recipeDao.observeDishes().map { rows -> rows.map { it.toDomain() } }
 
     val priceHistoryFlow: Flow<List<PriceHistoryEntry>> =
-        dao.observePriceHistory().map { rows -> rows.map { it.toDomain() } }
+        ingredientDao.observePriceHistory().map { rows -> rows.map { it.toDomain() } }
 
     suspend fun ensureSeededIfFirstLaunch() = withContext(Dispatchers.IO) {
         val prefs = preferencesRepository.getSnapshot()
-        if (!prefs.hasSeededCatalog && dao.getAllDishes().isEmpty() && dao.getAllIngredients().isEmpty()) {
-            seedSampleCatalog()
-            preferencesRepository.markCatalogSeeded(true)
+        val emptyCatalog = recipeDao.getAllDishes().isEmpty() && ingredientDao.getAllIngredients().isEmpty()
+        if (!prefs.hasSeededCatalog && emptyCatalog) {
+            seedCatalog()
         }
     }
 
     suspend fun resetToSampleCatalog() = withContext(Dispatchers.IO) {
-        dao.clearDishes()
-        dao.clearSubRecipes()
-        dao.clearIngredients()
-        dao.clearPriceHistory()
-        seedSampleCatalog()
-        preferencesRepository.markCatalogSeeded(true)
-    }
-
-    private suspend fun seedSampleCatalog() {
-        dao.upsertIngredients(SeedKitchenCatalog.ingredients.map { IngredientEntity.fromDomain(it) })
-        dao.upsertSubRecipes(SeedKitchenCatalog.subRecipes.map { SubRecipeEntity.fromDomain(it) })
-        dao.upsertDishes(SeedKitchenCatalog.dishes.map { MenuDishEntity.fromDomain(it) })
-        SeedKitchenCatalog.priceHistory.forEach {
-            dao.insertPriceHistory(PriceHistoryEntity.fromDomain(it))
-        }
+        recipeDao.clearDishes()
+        recipeDao.clearSubRecipes()
+        ingredientDao.clearIngredients()
+        ingredientDao.clearPriceHistory()
+        seedCatalog()
     }
 
     suspend fun saveIngredient(ingredient: VendorIngredient) = withContext(Dispatchers.IO) {
-        val existing = dao.getAllIngredients().firstOrNull { it.id == ingredient.id }
+        val existing = ingredientDao.getAllIngredients().firstOrNull { it.id == ingredient.id }
         val now = System.currentTimeMillis()
         val updated = ingredient.copy(
             lastPackPriceCents = existing?.packPriceCents ?: ingredient.lastPackPriceCents,
             updatedAtEpochMs = now,
         )
-        dao.upsertIngredient(IngredientEntity.fromDomain(updated))
+        ingredientDao.upsertIngredients(listOf(IngredientEntity.fromDomain(updated)))
         if (existing != null && existing.packPriceCents != ingredient.packPriceCents) {
-            dao.insertPriceHistory(
+            ingredientDao.insertPriceHistory(
                 PriceHistoryEntity.fromDomain(
                     PriceHistoryEntry(
                         id = "ph_${UUID.randomUUID()}",
@@ -90,34 +82,59 @@ class KitchenRepository(
     }
 
     suspend fun deleteIngredient(id: String) = withContext(Dispatchers.IO) {
-        dao.deleteIngredientById(id)
+        ingredientDao.deleteIngredientById(id)
     }
 
     suspend fun saveSubRecipe(subRecipe: SubRecipe) = withContext(Dispatchers.IO) {
-        dao.upsertSubRecipe(SubRecipeEntity.fromDomain(subRecipe))
+        recipeDao.upsertSubRecipes(listOf(SubRecipeEntity.fromDomain(subRecipe)))
     }
 
     suspend fun deleteSubRecipe(id: String) = withContext(Dispatchers.IO) {
-        dao.deleteSubRecipeById(id)
+        recipeDao.deleteSubRecipeById(id)
     }
 
     suspend fun saveDish(dish: MenuDish) = withContext(Dispatchers.IO) {
-        dao.upsertDish(MenuDishEntity.fromDomain(dish))
+        recipeDao.upsertDishes(listOf(MenuDishEntity.fromDomain(dish)))
     }
 
     suspend fun deleteDish(id: String) = withContext(Dispatchers.IO) {
-        dao.deleteDishById(id)
+        recipeDao.deleteDishById(id)
     }
 
     suspend fun applyCsvVendorImport(rows: List<VendorPriceImportRow>): Int = withContext(Dispatchers.IO) {
-        val existing = dao.getAllIngredients()
-        val now = System.currentTimeMillis()
-        var updatedCount = 0
+        VendorImportApplier.applyCsvRows(ingredientDao, rows)
+    }
 
+    suspend fun applyInvoiceLines(
+        lines: List<ParsedInvoiceLine>,
+        sourceLabel: String,
+    ): Int = withContext(Dispatchers.IO) {
+        VendorImportApplier.applyInvoiceLines(ingredientDao, lines, sourceLabel)
+    }
+
+    private suspend fun seedCatalog() {
+        ingredientDao.upsertIngredients(SeedKitchenCatalog.ingredients.map { IngredientEntity.fromDomain(it) })
+        recipeDao.upsertSubRecipes(SeedKitchenCatalog.subRecipes.map { SubRecipeEntity.fromDomain(it) })
+        recipeDao.upsertDishes(SeedKitchenCatalog.dishes.map { MenuDishEntity.fromDomain(it) })
+        SeedKitchenCatalog.priceHistory.forEach {
+            ingredientDao.insertPriceHistory(PriceHistoryEntity.fromDomain(it))
+        }
+        preferencesRepository.markCatalogSeeded(true)
+    }
+}
+
+private object VendorImportApplier {
+    suspend fun applyCsvRows(
+        ingredientDao: IngredientDao,
+        rows: List<VendorPriceImportRow>,
+    ): Int {
+        val existing = ingredientDao.getAllIngredients()
+        val now = System.currentTimeMillis()
+        val toUpsert = mutableListOf<IngredientEntity>()
         for (row in rows) {
             val match = existing.firstOrNull { it.name.equals(row.ingredientName, ignoreCase = true) }
             if (match != null) {
-                val updated = match.copy(
+                toUpsert += match.copy(
                     vendorName = row.vendorName,
                     packSize = row.packSize,
                     purchaseUnit = row.unit,
@@ -126,25 +143,20 @@ class KitchenRepository(
                     lastPackPriceCents = match.packPriceCents,
                     updatedAtEpochMs = now,
                 )
-                dao.upsertIngredient(updated)
                 if (match.packPriceCents != row.packPriceCents) {
-                    dao.insertPriceHistory(
-                        PriceHistoryEntity.fromDomain(
-                            PriceHistoryEntry(
-                                id = "ph_${UUID.randomUUID()}",
-                                ingredientId = match.id,
-                                ingredientName = match.name,
-                                vendorName = row.vendorName,
-                                oldPriceCents = match.packPriceCents,
-                                newPriceCents = row.packPriceCents,
-                                recordedAtEpochMs = now,
-                                source = "CSV Import",
-                            ),
-                        ),
+                    recordHistory(
+                        dao = ingredientDao,
+                        ingredientId = match.id,
+                        name = match.name,
+                        vendor = row.vendorName,
+                        oldCents = match.packPriceCents,
+                        newCents = row.packPriceCents,
+                        now = now,
+                        source = "CSV Import",
                     )
                 }
             } else {
-                val newEntity = IngredientEntity(
+                toUpsert += IngredientEntity(
                     id = "ing_${UUID.randomUUID().toString().take(8)}",
                     name = row.ingredientName,
                     category = "Imported",
@@ -156,70 +168,88 @@ class KitchenRepository(
                     lastPackPriceCents = null,
                     updatedAtEpochMs = now,
                 )
-                dao.upsertIngredient(newEntity)
             }
-            updatedCount++
         }
-        updatedCount
+        ingredientDao.upsertIngredients(toUpsert)
+        return toUpsert.size
     }
 
     suspend fun applyInvoiceLines(
+        ingredientDao: IngredientDao,
         lines: List<ParsedInvoiceLine>,
         sourceLabel: String,
-    ): Int = withContext(Dispatchers.IO) {
-        val existing = dao.getAllIngredients()
+    ): Int {
+        val existing = ingredientDao.getAllIngredients()
         val now = System.currentTimeMillis()
-        var applied = 0
+        val toUpsert = mutableListOf<IngredientEntity>()
         for (line in lines) {
             val newCents = (line.newPackPriceDollars * 100.0).roundToLong().coerceAtLeast(0L)
             val match = existing.firstOrNull {
                 it.id == line.matchedIngredientId || it.name.equals(line.ingredientName, ignoreCase = true)
             }
             if (match != null) {
-                dao.upsertIngredient(
-                    match.copy(
-                        packPriceCents = newCents,
-                        lastPackPriceCents = match.packPriceCents,
-                        updatedAtEpochMs = now,
-                    ),
+                toUpsert += match.copy(
+                    packPriceCents = newCents,
+                    lastPackPriceCents = match.packPriceCents,
+                    updatedAtEpochMs = now,
                 )
                 if (match.packPriceCents != newCents) {
-                    dao.insertPriceHistory(
-                        PriceHistoryEntity.fromDomain(
-                            PriceHistoryEntry(
-                                id = "ph_${UUID.randomUUID()}",
-                                ingredientId = match.id,
-                                ingredientName = match.name,
-                                vendorName = line.vendorName,
-                                oldPriceCents = match.packPriceCents,
-                                newPriceCents = newCents,
-                                recordedAtEpochMs = now,
-                                source = sourceLabel,
-                            ),
-                        ),
+                    recordHistory(
+                        dao = ingredientDao,
+                        ingredientId = match.id,
+                        name = match.name,
+                        vendor = line.vendorName,
+                        oldCents = match.packPriceCents,
+                        newCents = newCents,
+                        now = now,
+                        source = sourceLabel,
                     )
                 }
             } else {
                 val unit = PurchaseUnit.entries.firstOrNull {
                     it.label.equals(line.unit, ignoreCase = true)
                 } ?: PurchaseUnit.KG
-                dao.upsertIngredient(
-                    IngredientEntity(
-                        id = "ing_${UUID.randomUUID().toString().take(8)}",
-                        name = line.ingredientName,
-                        category = "Invoice",
-                        vendorName = line.vendorName,
-                        packSize = line.packSize.coerceAtLeast(0.1),
-                        purchaseUnit = unit,
-                        packPriceCents = newCents,
-                        yieldPercent = 90.0,
-                        lastPackPriceCents = null,
-                        updatedAtEpochMs = now,
-                    ),
+                toUpsert += IngredientEntity(
+                    id = "ing_${UUID.randomUUID().toString().take(8)}",
+                    name = line.ingredientName,
+                    category = "Invoice",
+                    vendorName = line.vendorName,
+                    packSize = line.packSize.coerceAtLeast(0.1),
+                    purchaseUnit = unit,
+                    packPriceCents = newCents,
+                    yieldPercent = 90.0,
+                    lastPackPriceCents = null,
+                    updatedAtEpochMs = now,
                 )
             }
-            applied++
         }
-        applied
+        ingredientDao.upsertIngredients(toUpsert)
+        return toUpsert.size
+    }
+
+    private suspend fun recordHistory(
+        dao: IngredientDao,
+        ingredientId: String,
+        name: String,
+        vendor: String,
+        oldCents: Long,
+        newCents: Long,
+        now: Long,
+        source: String,
+    ) {
+        dao.insertPriceHistory(
+            PriceHistoryEntity.fromDomain(
+                PriceHistoryEntry(
+                    id = "ph_${UUID.randomUUID()}",
+                    ingredientId = ingredientId,
+                    ingredientName = name,
+                    vendorName = vendor,
+                    oldPriceCents = oldCents,
+                    newPriceCents = newCents,
+                    recordedAtEpochMs = now,
+                    source = source,
+                ),
+            ),
+        )
     }
 }

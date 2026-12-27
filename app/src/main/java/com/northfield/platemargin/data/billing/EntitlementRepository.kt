@@ -113,9 +113,7 @@ object BillingPurchaseEvaluator {
                         toAck += purchase.purchaseToken
                     }
                 }
-                Purchase.PurchaseState.PENDING -> {
-                    pending = true
-                }
+                Purchase.PurchaseState.PENDING -> pending = true
                 else -> Unit
             }
         }
@@ -171,7 +169,8 @@ class PlayBillingEntitlementRepository(
 
     override fun startBillingConnection() {
         if (billingClient.isReady) {
-            queryAllProducts()
+            queryByType(ProCatalog.subscriptionIds, BillingClient.ProductType.SUBS)
+            queryByType(ProCatalog.oneTimeIds, BillingClient.ProductType.INAPP)
             refreshPurchases()
             return
         }
@@ -181,13 +180,14 @@ class PlayBillingEntitlementRepository(
                     override fun onBillingSetupFinished(billingResult: BillingResult) {
                         if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                             _state.update { it.copy(isBillingLive = true) }
-                            queryAllProducts()
+                            queryByType(ProCatalog.subscriptionIds, BillingClient.ProductType.SUBS)
+                            queryByType(ProCatalog.oneTimeIds, BillingClient.ProductType.INAPP)
                             refreshPurchases()
                         } else {
                             _state.update {
                                 it.copy(
                                     isBillingLive = false,
-                                    statusMessage = "Play Billing unavailable offline (${billingResult.responseCode}).",
+                                    statusMessage = "Play Billing offline (${billingResult.responseCode}).",
                                 )
                             }
                         }
@@ -233,8 +233,7 @@ class PlayBillingEntitlementRepository(
         if (!billingClient.isReady || details == null) {
             _state.update {
                 it.copy(
-                    statusMessage = "Google Play product details unavailable right now. " +
-                        "Use Pro Preview in Studio for offline QA.",
+                    statusMessage = "Google Play unavailable offline. Use Pro Preview in Studio for QA.",
                 )
             }
             return
@@ -242,32 +241,23 @@ class PlayBillingEntitlementRepository(
 
         val productParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(details)
-
         if (details.productType == BillingClient.ProductType.SUBS) {
             val offerToken = details.subscriptionOfferDetails?.firstOrNull()?.offerToken
-            if (offerToken != null) {
-                productParamsBuilder.setOfferToken(offerToken)
-            }
+            if (offerToken != null) productParamsBuilder.setOfferToken(offerToken)
         }
-
         val flowParams = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(productParamsBuilder.build()))
             .build()
-
         val result = billingClient.launchBillingFlow(activity, flowParams)
         if (result.responseCode != BillingClient.BillingResponseCode.OK) {
-            _state.update {
-                it.copy(statusMessage = "Purchase flow did not start (${result.debugMessage}).")
-            }
+            _state.update { it.copy(statusMessage = "Purchase did not start (${result.debugMessage}).") }
         }
     }
 
     override fun restorePurchases() {
         if (!billingClient.isReady) {
             startBillingConnection()
-            _state.update {
-                it.copy(statusMessage = "Reconnecting to Google Play to check purchases...")
-            }
+            _state.update { it.copy(statusMessage = "Reconnecting to Google Play...") }
             return
         }
         observedPurchases.clear()
@@ -280,11 +270,7 @@ class PlayBillingEntitlementRepository(
         _state.update {
             it.copy(
                 isProPreviewEnabled = enabled,
-                statusMessage = if (enabled) {
-                    "Pro Preview enabled for offline QA."
-                } else {
-                    "Pro Preview turned off."
-                },
+                statusMessage = if (enabled) "Pro Preview enabled." else "Pro Preview turned off.",
             )
         }
     }
@@ -302,20 +288,16 @@ class PlayBillingEntitlementRepository(
                 purchases?.forEach { observedPurchases[it.purchaseToken] = it }
                 applyPurchaseList(observedPurchases.values.toList())
             }
-            BillingClient.BillingResponseCode.USER_CANCELED -> {
+            BillingClient.BillingResponseCode.USER_CANCELED ->
                 _state.update { it.copy(statusMessage = "Purchase canceled.") }
-            }
-            else -> {
+            else ->
                 _state.update {
-                    it.copy(statusMessage = "Billing notice (${billingResult.responseCode}): ${billingResult.debugMessage}")
+                    it.copy(
+                        statusMessage =
+                        "Billing notice (${billingResult.responseCode}): ${billingResult.debugMessage}",
+                    )
                 }
-            }
         }
-    }
-
-    private fun queryAllProducts() {
-        queryByType(ProCatalog.subscriptionIds, BillingClient.ProductType.SUBS)
-        queryByType(ProCatalog.oneTimeIds, BillingClient.ProductType.INAPP)
     }
 
     private fun queryByType(
@@ -328,46 +310,23 @@ class PlayBillingEntitlementRepository(
                 .setProductType(productType)
                 .build()
         }
-        val params = QueryProductDetailsParams.newBuilder()
-            .setProductList(productList)
-            .build()
-
+        val params = QueryProductDetailsParams.newBuilder().setProductList(productList).build()
         billingClient.queryProductDetailsAsync(params) { result, queryResult ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 for (details in queryResult.productDetailsList) {
                     productDetailsById[details.productId] = details
                 }
-                updatePlanPrices()
-            }
-        }
-    }
-
-    private fun updatePlanPrices() {
-        _state.update { current ->
-            val updated = current.plans.map { plan ->
-                val details = productDetailsById[plan.productId] ?: return@map plan
-                val formatted = if (plan.isOneTime) {
-                    details.oneTimePurchaseOfferDetails?.formattedPrice?.let { "$it once" }
-                } else {
-                    details.subscriptionOfferDetails
-                        ?.firstOrNull()
-                        ?.pricingPhases
-                        ?.pricingPhaseList
-                        ?.firstOrNull()
-                        ?.formattedPrice
+                _state.update { current ->
+                    current.copy(plans = BillingPlanFormatter.applyDetails(current.plans, productDetailsById))
                 }
-                plan.copy(liveFormattedPrice = formatted)
             }
-            current.copy(plans = updated)
         }
     }
 
     private fun applyPurchaseList(purchases: List<Purchase>) {
         val outcome = BillingPurchaseEvaluator.evaluate(purchases)
         outcome.tokensToAcknowledge.forEach { token ->
-            val ackParams = AcknowledgePurchaseParams.newBuilder()
-                .setPurchaseToken(token)
-                .build()
+            val ackParams = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build()
             billingClient.acknowledgePurchase(ackParams) { }
         }
         _state.update { current ->
@@ -375,13 +334,32 @@ class PlayBillingEntitlementRepository(
                 hasPlayPro = outcome.hasActivePro,
                 isPendingPurchase = outcome.hasPendingPurchase,
                 activeProductId = outcome.activeProductId,
-                statusMessage = when {
-                    outcome.hasPendingPurchase ->
-                        "Purchase is pending confirmation. Pro unlocks once Play settles payment."
-                    outcome.hasActivePro -> current.statusMessage
-                    else -> current.statusMessage
+                statusMessage = if (outcome.hasPendingPurchase) {
+                    "Purchase pending confirmation. Pro unlocks once Play settles payment."
+                } else {
+                    current.statusMessage
                 },
             )
         }
+    }
+}
+
+private object BillingPlanFormatter {
+    fun applyDetails(
+        plans: List<BillingPlanOption>,
+        detailsMap: Map<String, ProductDetails>,
+    ): List<BillingPlanOption> = plans.map { plan ->
+        val details = detailsMap[plan.productId] ?: return@map plan
+        val formatted = if (plan.isOneTime) {
+            details.oneTimePurchaseOfferDetails?.formattedPrice?.let { "$it once" }
+        } else {
+            details.subscriptionOfferDetails
+                ?.firstOrNull()
+                ?.pricingPhases
+                ?.pricingPhaseList
+                ?.firstOrNull()
+                ?.formattedPrice
+        }
+        plan.copy(liveFormattedPrice = formatted)
     }
 }

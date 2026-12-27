@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.northfield.platemargin.ui.PlateMarginRoot
+import com.northfield.platemargin.ui.state.KitchenAction
 import com.northfield.platemargin.ui.state.KitchenDestination
 import com.northfield.platemargin.ui.state.PlateMarginViewModel
 
@@ -46,25 +47,24 @@ class MainActivity : ComponentActivity() {
         handleInboundIntent(intent)
     }
 
-    @Suppress("DEPRECATION")
     private fun handleInboundIntent(intent: Intent?) {
         if (intent == null) return
         when (intent.action) {
             PlateMarginApp.ACTION_NEW_DISH -> {
-                viewModel.navigateTo(KitchenDestination.COST_TREE)
-                viewModel.setShowNewDishDialog(true)
+                viewModel.onAction(KitchenAction.Navigate(KitchenDestination.COST_TREE))
+                viewModel.onAction(KitchenAction.ShowNewDishDialog(true))
             }
             PlateMarginApp.ACTION_IMPORT_VENDOR -> {
-                viewModel.navigateTo(KitchenDestination.PANTRY)
-                viewModel.setShowCsvImportSheet(true)
+                viewModel.onAction(KitchenAction.Navigate(KitchenDestination.PANTRY))
+                viewModel.onAction(KitchenAction.ShowCsvImport(true))
             }
             PlateMarginApp.ACTION_MATRIX -> {
-                viewModel.navigateTo(KitchenDestination.MATRIX)
+                viewModel.onAction(KitchenAction.Navigate(KitchenDestination.MATRIX))
             }
             Intent.ACTION_SEND -> handleSendIntent(intent)
             Intent.ACTION_VIEW -> {
                 val uri = intent.data ?: return
-                readTextFromUri(uri)?.let { viewModel.handleIncomingShareCsv(it) }
+                readTextFromUri(uri)?.let { viewModel.onAction(KitchenAction.HandleSharedCsv(it)) }
             }
         }
     }
@@ -86,25 +86,23 @@ class MainActivity : ComponentActivity() {
                 } else {
                     MediaStore.Images.Media.getBitmap(contentResolver, streamUri)
                 }
-            }.onSuccess { bmp -> viewModel.handleIncomingInvoiceImage(bmp) }
+            }.onSuccess { bmp -> viewModel.onAction(KitchenAction.HandleSharedInvoiceImage(bmp)) }
             return
         }
 
         if (streamUri != null) {
-            readTextFromUri(streamUri)?.let { viewModel.handleIncomingShareCsv(it) }
+            readTextFromUri(streamUri)?.let { viewModel.onAction(KitchenAction.HandleSharedCsv(it)) }
             return
         }
 
         if (!extraText.isNullOrBlank()) {
-            viewModel.handleIncomingShareCsv(extraText)
+            viewModel.onAction(KitchenAction.HandleSharedCsv(extraText))
         }
     }
 
-    private fun readTextFromUri(uri: Uri): String? {
-        return runCatching {
-            contentResolver.openInputStream(uri)?.use { stream ->
-                stream.bufferedReader().readText()
-            }
-        }.getOrNull()
-    }
+    private fun readTextFromUri(uri: Uri): String? = runCatching {
+        contentResolver.openInputStream(uri)?.use { stream ->
+            stream.bufferedReader().readText()
+        }
+    }.getOrNull()
 }

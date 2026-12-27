@@ -50,8 +50,8 @@ import com.northfield.platemargin.ui.components.IngredientEditDialog
 import com.northfield.platemargin.ui.components.InvoiceParserSheet
 import com.northfield.platemargin.ui.components.SubRecipeDialog
 import com.northfield.platemargin.ui.components.VendorCsvImportSheet
+import com.northfield.platemargin.ui.state.KitchenAction
 import com.northfield.platemargin.ui.state.PlateMarginUiState
-import com.northfield.platemargin.ui.state.PlateMarginViewModel
 import java.util.Locale
 
 private enum class PantrySection(val label: String) {
@@ -60,11 +60,10 @@ private enum class PantrySection(val label: String) {
     PRICE_LOG("Price Log"),
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VendorPantryScreen(
     state: PlateMarginUiState,
-    viewModel: PlateMarginViewModel,
+    onAction: (KitchenAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var activeSection by remember { mutableStateOf(PantrySection.INGREDIENTS) }
@@ -81,58 +80,20 @@ fun VendorPantryScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "Vendor Pantry & Prep",
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.semantics { heading() },
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Button(
-                        onClick = { showAddIngredient = true },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("btn_add_ingredient"),
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Text(" Ingredient")
+            PantryActionsHeader(
+                isPro = state.entitlement.isPro,
+                onAddIngredient = { showAddIngredient = true },
+                onAddSubRecipe = { showAddSubRecipe = true },
+                onOpenCsvImport = { onAction(KitchenAction.ShowCsvImport(true)) },
+                onOpenInvoiceOcr = {
+                    if (state.entitlement.isPro) {
+                        onAction(KitchenAction.ShowInvoiceParser(true))
+                    } else {
+                        onAction(KitchenAction.ShowPaywall(true))
                     }
-                    OutlinedButton(
-                        onClick = { showAddSubRecipe = true },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text("+ Sub-Recipe")
-                    }
-                    OutlinedButton(
-                        onClick = { viewModel.setShowCsvImportSheet(true) },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("btn_open_csv_import"),
-                    ) {
-                        Text("Import CSV")
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            if (state.entitlement.isPro) {
-                                viewModel.setShowInvoiceParserSheet(true)
-                            } else {
-                                viewModel.setShowPaywall(true)
-                            }
-                        },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("btn_invoice_parser"),
-                    ) {
-                        Icon(Icons.Default.DocumentScanner, contentDescription = null)
-                        Text(if (state.entitlement.isPro) " Invoice OCR" else " Invoice OCR (Pro)")
-                    }
-                }
-            }
+                },
+            )
         }
-
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PantrySection.entries.forEach { sec ->
@@ -145,79 +106,135 @@ fun VendorPantryScreen(
                 }
             }
         }
-
         when (activeSection) {
-            PantrySection.INGREDIENTS -> {
-                items(state.ingredients, key = { it.id }) { ing ->
-                    IngredientRowCard(
-                        ingredient = ing,
-                        currencySymbol = symbol,
-                        onClick = { editingIngredient = ing },
-                        onDelete = { viewModel.deleteIngredient(ing.id) },
-                    )
-                }
+            PantrySection.INGREDIENTS -> items(state.ingredients, key = { it.id }) { ing ->
+                IngredientRowCard(
+                    ingredient = ing,
+                    currencySymbol = symbol,
+                    onClick = { editingIngredient = ing },
+                    onDelete = { onAction(KitchenAction.DeleteIngredient(ing.id)) },
+                )
             }
-            PantrySection.SUB_RECIPES -> {
-                items(state.subRecipes, key = { it.id }) { sub ->
-                    val batchCost = CostingEngine.computeSubRecipeBatchCostCents(sub, subMap, ingMap).batchCostCents
-                    SubRecipeRowCard(
-                        subRecipe = sub,
-                        batchCostCents = batchCost,
-                        currencySymbol = symbol,
-                        onDelete = { viewModel.deleteSubRecipe(sub.id) },
-                    )
-                }
+            PantrySection.SUB_RECIPES -> items(state.subRecipes, key = { it.id }) { sub ->
+                val batchCost = CostingEngine.computeSubRecipeBatchCostCents(sub, subMap, ingMap).batchCostCents
+                SubRecipeRowCard(
+                    subRecipe = sub,
+                    batchCostCents = batchCost,
+                    currencySymbol = symbol,
+                    onDelete = { onAction(KitchenAction.DeleteSubRecipe(sub.id)) },
+                )
             }
-            PantrySection.PRICE_LOG -> {
-                items(state.priceHistory, key = { it.id }) { entry ->
-                    PriceHistoryRowCard(entry = entry, currencySymbol = symbol)
-                }
+            PantrySection.PRICE_LOG -> items(state.priceHistory, key = { it.id }) { entry ->
+                PriceHistoryRowCard(entry = entry, currencySymbol = symbol)
             }
         }
     }
 
+    PantryModalOverlays(
+        state = state,
+        showAddIngredient = showAddIngredient,
+        editingIngredient = editingIngredient,
+        showAddSubRecipe = showAddSubRecipe,
+        onDismissIngredient = {
+            showAddIngredient = false
+            editingIngredient = null
+        },
+        onDismissSubRecipe = { showAddSubRecipe = false },
+        onAction = onAction,
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PantryActionsHeader(
+    isPro: Boolean,
+    onAddIngredient: () -> Unit,
+    onAddSubRecipe: () -> Unit,
+    onOpenCsvImport: () -> Unit,
+    onOpenInvoiceOcr: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            text = "Vendor Pantry & Prep",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Button(
+                onClick = onAddIngredient,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_add_ingredient"),
+            ) {
+                Icon(Icons.Default.Add, contentDescription = null)
+                Text(" Ingredient")
+            }
+            OutlinedButton(onClick = onAddSubRecipe, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text("+ Sub-Recipe")
+            }
+            OutlinedButton(
+                onClick = onOpenCsvImport,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_open_csv_import"),
+            ) {
+                Text("Import CSV")
+            }
+            OutlinedButton(
+                onClick = onOpenInvoiceOcr,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_invoice_parser"),
+            ) {
+                Icon(Icons.Default.DocumentScanner, contentDescription = null)
+                Text(if (isPro) " Invoice OCR" else " Invoice OCR (Pro)")
+            }
+        }
+    }
+}
+
+@Composable
+private fun PantryModalOverlays(
+    state: PlateMarginUiState,
+    showAddIngredient: Boolean,
+    editingIngredient: VendorIngredient?,
+    showAddSubRecipe: Boolean,
+    onDismissIngredient: () -> Unit,
+    onDismissSubRecipe: () -> Unit,
+    onAction: (KitchenAction) -> Unit,
+) {
     if (showAddIngredient || editingIngredient != null) {
         IngredientEditDialog(
             initial = editingIngredient,
-            onDismiss = {
-                showAddIngredient = false
-                editingIngredient = null
-            },
+            onDismiss = onDismissIngredient,
             onSave = { ing ->
-                viewModel.saveIngredient(ing)
-                showAddIngredient = false
-                editingIngredient = null
+                onAction(KitchenAction.SaveIngredient(ing))
+                onDismissIngredient()
             },
         )
     }
-
     if (showAddSubRecipe) {
         SubRecipeDialog(
             ingredients = state.ingredients,
-            onDismiss = { showAddSubRecipe = false },
+            onDismiss = onDismissSubRecipe,
             onSave = { sub ->
-                viewModel.saveSubRecipe(sub)
-                showAddSubRecipe = false
+                onAction(KitchenAction.SaveSubRecipe(sub))
+                onDismissSubRecipe()
             },
         )
     }
-
     if (state.showCsvImportSheet) {
         VendorCsvImportSheet(
             initialText = state.pendingSharedCsvText,
-            onDismiss = { viewModel.setShowCsvImportSheet(false) },
-            onImportCsv = { viewModel.importVendorCsv(it) },
+            onDismiss = { onAction(KitchenAction.ShowCsvImport(false)) },
+            onImportCsv = { onAction(KitchenAction.ImportVendorCsv(it)) },
         )
     }
-
     if (state.showInvoiceParserSheet) {
         InvoiceParserSheet(
             isParsing = state.isParsingInvoice,
             parsedResult = state.parsedInvoice,
-            onDismiss = { viewModel.setShowInvoiceParserSheet(false) },
-            onParseTextOrSample = { viewModel.parseInvoiceText(it) },
-            onParseBitmap = { viewModel.parseInvoiceBitmap(it) },
-            onApplyParsedInvoice = { viewModel.applyParsedInvoice() },
+            onDismiss = { onAction(KitchenAction.ShowInvoiceParser(false)) },
+            onParseTextOrSample = { onAction(KitchenAction.ParseInvoiceText(it)) },
+            onParseBitmap = { onAction(KitchenAction.ParseInvoiceBitmap(it)) },
+            onApplyParsedInvoice = { onAction(KitchenAction.ApplyParsedInvoice) },
         )
     }
 }
@@ -240,9 +257,7 @@ private fun IngredientRowCard(
             .clickable(onClick = onClick),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -262,10 +277,7 @@ private fun IngredientRowCard(
                 )
             }
             IconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Default.DeleteOutline,
-                    contentDescription = stringResource(R.string.action_delete),
-                )
+                Icon(Icons.Default.DeleteOutline, contentDescription = stringResource(R.string.action_delete))
             }
         }
     }
@@ -286,9 +298,7 @@ private fun SubRecipeRowCard(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp)),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -303,10 +313,7 @@ private fun SubRecipeRowCard(
                 )
             }
             IconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Default.DeleteOutline,
-                    contentDescription = stringResource(R.string.action_delete),
-                )
+                Icon(Icons.Default.DeleteOutline, contentDescription = stringResource(R.string.action_delete))
             }
         }
     }
@@ -326,9 +333,7 @@ private fun PriceHistoryRowCard(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp)),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -345,11 +350,7 @@ private fun PriceHistoryRowCard(
                     "$currencySymbol${CsvAndReportCodec.formatMoneyValue(entry.newPriceCents)} " +
                     "(${if (delta >= 0) "+" else ""}${CsvAndReportCodec.formatMoneyValue(delta)})",
                 style = MaterialTheme.typography.labelSmall,
-                color = if (delta > 0) {
-                    MaterialTheme.colorScheme.secondary
-                } else {
-                    MaterialTheme.colorScheme.primary
-                },
+                color = if (delta > 0) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
             )
         }
     }
