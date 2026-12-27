@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
-import com.google.firebase.ai.GenerativeBackend
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
@@ -52,7 +51,7 @@ class InvoiceParserRepository(private val context: Context) {
         val firebaseReady = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
         if (firebaseReady && rawInvoiceText.isNotBlank()) {
             val aiResult = runCatching {
-                val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
+                val model = Firebase.ai.generativeModel(
                     modelName = GEMINI_MODEL,
                     generationConfig = generationConfig { responseMimeType = "application/json" },
                 )
@@ -77,7 +76,7 @@ class InvoiceParserRepository(private val context: Context) {
         val firebaseReady = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
         if (firebaseReady) {
             val aiResult = runCatching {
-                val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
+                val model = Firebase.ai.generativeModel(
                     modelName = GEMINI_MODEL,
                     generationConfig = generationConfig { responseMimeType = "application/json" },
                 )
